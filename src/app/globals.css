@@ -1,0 +1,74 @@
+@import "tailwindcss";
+
+:root {
+  --rp-primary: #2E7D32;
+  --rp-secondary: #4CAF50;
+  --rp-light: #E8F5E9;
+  --rp-white: #FFFFFF;
+  --rp-bg: #FAFAFA;
+  --rp-accent: #FFB74D;
+  --rp-text: #263238;
+  --rp-gray: #E0E0E0;
+}
+
+@theme inline {
+  --color-rp-primary: var(--rp-primary);
+  --color-rp-secondary: var(--rp-secondary);
+  --color-rp-light: var(--rp-light);
+  --color-rp-bg: var(--rp-bg);
+  --color-rp-accent: var(--rp-accent);
+  --color-rp-text: var(--rp-text);
+  --color-rp-gray: var(--rp-gray);
+  --font-heading: "Poppins", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--rp-bg);
+  color: var(--rp-text);
+  font-family: var(--font-inter), system-ui, -apple-system, sans-serif;
+}
+
+h1, h2, h3, h4, h5, h6, .font-heading {
+  font-family: var(--font-poppins), system-ui, -apple-system, sans-serif;
+}
+
+/* Modern Web Guidance: Native Modal Dialog scroll-chaining prevention */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background: rgb(38 50 56 / 0.45);
+  backdrop-filter: blur(4px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Accessible focus-visible ring */
+:focus-visible {
+  outline: 2px solid var(--rp-primary);
+  outline-offset: 2px;
+}
+
+/* Post-interaction form validation */
+input:user-invalid,
+select:user-invalid,
+textarea:user-invalid {
+  border-color: #d32f2f;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

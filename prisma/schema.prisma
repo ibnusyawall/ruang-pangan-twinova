@@ -1,0 +1,416 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  role         String   @default("KONSUMEN") // ADMIN | PETANI | KONSUMEN | PEMBELI_BISNIS | KURIR
+  avatarUrl    String?
+  isVerified   Boolean  @default(false)
+  verifyToken  String?
+  resetToken   String?
+  address      String?
+  city         String?
+  province     String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  farmerProfile  FarmerProfile?
+  buyerProfile   BuyerProfile?
+  courierProfile CourierProfile?
+  carts          Cart[]
+  orders         Order[]         @relation("BuyerOrders")
+  deliveries     Delivery[]      @relation("CourierDeliveries")
+  reviews        Review[]
+  favorites      Favorite[]
+  notifications  Notification[]
+  subscriptions  Subscription[]
+  sentMessages   Message[]       @relation("SentMessages")
+  conversationsA Conversation[]  @relation("ConversationUserA")
+  conversationsB Conversation[]  @relation("ConversationUserB")
+  rfqRequests    RfqRequest[]    @relation("BusinessRfqs")
+  auditLogs      AuditLog[]
+
+  @@map("users")
+}
+
+model FarmerProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  farmName         String
+  location         String
+  city             String
+  province         String
+  latitude         Float?
+  longitude        Float?
+  farmSizeHa       Float?
+  bio              String?
+  isVerifiedFarmer Boolean  @default(false)
+  bankName         String?
+  bankAccount      String?
+  totalRevenue     Int      @default(0)
+  ratingAvg        Float    @default(5.0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  products   Product[]
+  orderItems OrderItem[]  @relation("FarmerOrderItems")
+  rfqs       RfqRequest[] @relation("FarmerRfqs")
+
+  @@map("farmer_profiles")
+}
+
+model BuyerProfile {
+  id              String   @id @default(cuid())
+  userId          String   @unique
+  businessName    String?
+  businessType    String? // UMKM | RESTORAN | HOTEL | TOKO_PANGAN | INDIVIDU
+  npwp            String?
+  defaultAddress  String?
+  city            String?
+  province        String?
+  latitude        Float?
+  longitude       Float?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("buyer_profiles")
+}
+
+model CourierProfile {
+  id            String   @id @default(cuid())
+  userId        String   @unique
+  vehicleType   String   @default("Motor Box") // Motor Box | Mobil Pickup | Truk Pendingin
+  plateNumber   String?
+  serviceArea   String?
+  isAvailable   Boolean  @default(true)
+  currentLat    Float?
+  currentLng    Float?
+  totalEarnings Int      @default(0)
+  ratingAvg     Float    @default(5.0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("courier_profiles")
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique
+  slug        String    @unique
+  description String?
+  iconName    String?
+  createdAt   DateTime  @default(now())
+  products    Product[]
+
+  @@map("categories")
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  farmerId       String
+  categoryId     String
+  name           String
+  slug           String   @unique
+  description    String
+  pricePerKg     Int
+  wholesalePrice Int?
+  minWholesaleKg Int      @default(20)
+  stockKg        Int
+  unit           String   @default("kg")
+  harvestDate    DateTime
+  isAvailable    Boolean  @default(true)
+  isOrganic      Boolean  @default(false)
+  isHydroponic   Boolean  @default(false)
+  ratingAvg      Float    @default(4.8)
+  reviewCount    Int      @default(0)
+  soldKg         Int      @default(0)
+  searchHits     Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  farmer     FarmerProfile  @relation(fields: [farmerId], references: [id], onDelete: Cascade)
+  category   Category       @relation(fields: [categoryId], references: [id])
+  images     ProductImage[]
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+  reviews    Review[]
+  favorites  Favorite[]
+  rfqs       RfqRequest[]
+
+  @@map("products")
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  url       String
+  isPrimary Boolean @default(false)
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("product_images")
+}
+
+model Cart {
+  id        String     @id @default(cuid())
+  userId    String     @unique
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id        String  @id @default(cuid())
+  cartId    String
+  productId String
+  quantity  Int     @default(1)
+  cart      Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([cartId, productId])
+  @@map("cart_items")
+}
+
+model Order {
+  id              String   @id @default(cuid())
+  orderNumber     String   @unique
+  buyerId         String
+  status          String   @default("MENUNGGU_PEMBAYARAN") // MENUNGGU_PEMBAYARAN | DIPROSES | DISIAPKAN | DIKIRIM | SELESAI | DIBATALKAN
+  orderType       String   @default("RETAIL") // RETAIL | GROSIR
+  subtotal        Int
+  shippingFee     Int
+  platformFee     Int
+  totalAmount     Int
+  shippingAddress String
+  shippingCity    String
+  notes           String?
+  isRoutine       Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  buyer    User        @relation("BuyerOrders", fields: [buyerId], references: [id])
+  items    OrderItem[]
+  payment  Payment?
+  delivery Delivery?
+
+  @@map("orders")
+}
+
+model OrderItem {
+  id          String @id @default(cuid())
+  orderId     String
+  productId   String
+  farmerId    String
+  productName String
+  quantityKg  Int
+  pricePerKg  Int
+  totalPrice  Int
+  farmerNet   Int
+  status      String @default("MENUNGGU") // MENUNGGU | DITERIMA | DITOLAK | DISIAPKAN | DISERAHKAN
+
+  order   Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product       @relation(fields: [productId], references: [id])
+  farmer  FarmerProfile @relation("FarmerOrderItems", fields: [farmerId], references: [id])
+
+  @@map("order_items")
+}
+
+model Payment {
+  id              String    @id @default(cuid())
+  orderId         String    @unique
+  method          String // QRIS | TRANSFER_BANK | EWALLET | MIDTRANS_SANDBOX | XENDIT_SANDBOX
+  gatewayProvider String    @default("SANDBOX")
+  gatewayStatus   String    @default("UNCONFIGURED_SANDBOX") // UNCONFIGURED_SANDBOX | PENDING | PAID | FAILED
+  amount          Int
+  externalRef     String?
+  paidAt          DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("payments")
+}
+
+model Delivery {
+  id              String    @id @default(cuid())
+  orderId         String    @unique
+  courierId       String?
+  status          String    @default("MENUNGGU_KURIR") // MENUNGGU_KURIR | KURIR_DITUGASKAN | PRODUK_DIAMBIL | DALAM_PERJALANAN | PESANAN_SELESAI
+  pickupAddress   String
+  dropoffAddress  String
+  distanceKm      Float     @default(8.5)
+  courierFee      Int       @default(12000)
+  estimatedMins   Int       @default(45)
+  pickedUpAt      DateTime?
+  deliveredAt     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  order   Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  courier User? @relation("CourierDeliveries", fields: [courierId], references: [id])
+
+  @@map("deliveries")
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  productId String
+  userId    String
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("reviews")
+}
+
+model Favorite {
+  id        String   @id @default(cuid())
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@map("favorites")
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  userAId   String
+  userBId   String
+  updatedAt DateTime @updatedAt
+
+  userA    User      @relation("ConversationUserA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB    User      @relation("ConversationUserB", fields: [userBId], references: [id], onDelete: Cascade)
+  messages Message[]
+
+  @@unique([userAId, userBId])
+  @@map("conversations")
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  conversationId String
+  senderId       String
+  content        String
+  imageUrl       String?
+  locationLabel  String?
+  isRead         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender       User         @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@map("messages")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("ORDER") // ORDER | PAYMENT | DELIVERY | SYSTEM
+  isRead    Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("notifications")
+}
+
+model Subscription {
+  id          String   @id @default(cuid())
+  userId      String
+  packageName String   @default("Paket Sayur Dapur")
+  priceWeekly Int      @default(50000)
+  status      String   @default("AKTIF") // AKTIF | DIJEDA | DIBATALKAN
+  deliveryDay String   @default("Senin Pagi")
+  address     String
+  nextDelivery DateTime
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+model MarketPrice {
+  id            String   @id @default(cuid())
+  commodityName String
+  category      String
+  region        String
+  farmerPrice   Int
+  marketPrice   Int
+  trend         String   @default("STABIL") // NAIK | TURUN | STABIL
+  changePercent Float    @default(0)
+  updatedAt     DateTime @default(now())
+
+  @@map("market_prices")
+}
+
+model RfqRequest {
+  id              String   @id @default(cuid())
+  buyerId         String
+  farmerId        String
+  productId       String
+  requestedQtyKg  Int
+  targetPricePerKg Int
+  notes           String?
+  status          String   @default("MENUNGGU") // MENUNGGU | DISETUJUI | NEGO | DITOLAK
+  createdAt       DateTime @default(now())
+
+  buyer   User          @relation("BusinessRfqs", fields: [buyerId], references: [id], onDelete: Cascade)
+  farmer  FarmerProfile @relation("FarmerRfqs", fields: [farmerId], references: [id], onDelete: Cascade)
+  product Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@map("rfq_requests")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  action    String
+  entity    String
+  entityId  String?
+  details   String?
+  createdAt DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id])
+
+  @@map("audit_logs")
+}
+
+model PlatformSetting {
+  id                String   @id @default("default")
+  commissionPercent Float    @default(5.0)
+  baseShippingFee   Int      @default(12000)
+  heroHeadline      String   @default("Panen Lebih Bernilai, Pangan Lebih Mudah Didapat.")
+  maintenanceMode   Boolean  @default(false)
+  updatedAt         DateTime @updatedAt
+
+  @@map("platform_settings")
+}
