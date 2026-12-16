@@ -22,7 +22,7 @@ const NAV_LINKS = [
   { href: "/#gabung-petani", label: "Untuk Petani" },
   { href: "/#cara-kerja", label: "Cara Kerja" },
   { href: "/harga-pasar", label: "Harga Pasar" },
-  { href: "/#kontak", label: "Kontak" },
+  { href: "/kontak", label: "Kontak" },
 ];
 
 export function Navbar() {

@@ -97,6 +97,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/kontak" className="hover:text-[#FFB74D] transition-colors">
+                  Hubungi Kami &amp; Kemitraan
+                </Link>
+              </li>
+              <li>
                 <Link href="/komunitas#donasi" className="hover:text-[#FFB74D] transition-colors">
                   Ruang Donasi Pangan
                 </Link>
