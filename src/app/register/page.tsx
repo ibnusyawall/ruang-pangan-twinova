@@ -96,9 +96,11 @@ function RegisterForm() {
       <div className="sm:mx-auto sm:w-full sm:max-w-2xl space-y-6">
         <div className="text-center">
           <Link href="/" className="inline-flex items-center gap-2.5">
-            <span className="w-10 h-10 rounded-xl bg-[#2E7D32] text-white flex items-center justify-center">
-              <Sprout className="w-5 h-5" />
-            </span>
+            <img
+              src="/images/logo-mark.png"
+              alt="Logo Ruang Pangan"
+              className="w-10 h-10 rounded-xl object-contain bg-white border border-[#E0E0E0]/70 p-0.5"
+            />
             <span className="font-heading font-bold text-xl text-[#263238]">
               RUANG <span className="text-[#2E7D32]">PANGAN</span>
             </span>

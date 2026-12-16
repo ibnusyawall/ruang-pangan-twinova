@@ -53,9 +53,11 @@ export default function ForgotPasswordPage() {
     <div className="min-h-screen bg-[#FAFAFA] flex flex-col justify-center py-12 px-4">
       <div className="sm:mx-auto sm:w-full sm:max-w-md bg-white rounded-3xl border border-[#E0E0E0] p-6 sm:p-8 shadow-sm space-y-5">
         <div className="flex items-center gap-2.5">
-          <span className="w-9 h-9 rounded-xl bg-[#2E7D32] text-white flex items-center justify-center">
-            <Sprout className="w-5 h-5" />
-          </span>
+          <img
+            src="/images/logo-mark.png"
+            alt="Logo Ruang Pangan"
+            className="w-9 h-9 rounded-xl object-contain bg-white border border-[#E0E0E0]/70 p-0.5"
+          />
           <h1 className="font-heading font-bold text-xl text-[#263238]">Reset Kata Sandi</h1>
         </div>
 

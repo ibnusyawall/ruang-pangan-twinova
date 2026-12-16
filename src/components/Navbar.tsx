@@ -36,9 +36,11 @@ export function Navbar() {
         <div className="flex items-center justify-between h-16 md:h-18 gap-4">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-            <span className="w-10 h-10 rounded-xl bg-[#2E7D32] text-white flex items-center justify-center shadow-sm group-hover:bg-[#256628] transition-colors">
-              <Sprout className="w-5 h-5" />
-            </span>
+            <img
+              src="/images/logo-mark.png"
+              alt="Logo Ruang Pangan"
+              className="w-10 h-10 rounded-xl object-contain bg-white border border-[#E0E0E0]/70 p-0.5 shadow-xs group-hover:scale-105 transition-transform"
+            />
             <div className="leading-tight">
               <span className="font-heading font-bold text-lg text-[#263238] tracking-tight block">
                 RUANG <span className="text-[#2E7D32]">PANGAN</span>

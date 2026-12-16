@@ -82,9 +82,11 @@ export function DashboardShell({
       <aside className="hidden lg:flex lg:flex-col lg:w-64 bg-white border-r border-[#E0E0E0] shrink-0 sticky top-0 h-screen">
         <div className="p-5 border-b border-[#E0E0E0]">
           <Link href="/" className="flex items-center gap-2.5">
-            <span className="w-9 h-9 rounded-xl bg-[#2E7D32] text-white flex items-center justify-center">
-              <Sprout className="w-5 h-5" />
-            </span>
+            <img
+              src="/images/logo-mark.png"
+              alt="Logo Ruang Pangan"
+              className="w-9 h-9 rounded-xl object-contain bg-white border border-[#E0E0E0]/70 p-0.5"
+            />
             <div>
               <span className="font-heading font-bold text-base text-[#263238] block leading-none">
                 RUANG <span className="text-[#2E7D32]">PANGAN</span>
@@ -164,9 +166,11 @@ export function DashboardShell({
           <aside className="relative w-72 max-w-[85vw] bg-white h-full flex flex-col shadow-xl z-10">
             <div className="p-4 border-b border-[#E0E0E0] flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-8 h-8 rounded-lg bg-[#2E7D32] text-white flex items-center justify-center">
-                  <Sprout className="w-4 h-4" />
-                </span>
+                <img
+                  src="/images/logo-mark.png"
+                  alt="Logo Ruang Pangan"
+                  className="w-8 h-8 rounded-lg object-contain bg-white border border-[#E0E0E0]/70 p-0.5"
+                />
                 <span className="font-heading font-bold text-sm text-[#263238]">RUANG PANGAN</span>
               </div>
               <button

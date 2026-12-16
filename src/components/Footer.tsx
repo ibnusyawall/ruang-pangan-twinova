@@ -10,9 +10,11 @@ export function Footer() {
           {/* Brand */}
           <div className="space-y-4">
             <div className="flex items-center gap-2.5">
-              <span className="w-10 h-10 rounded-xl bg-[#4CAF50] text-white flex items-center justify-center">
-                <Sprout className="w-5 h-5" />
-              </span>
+              <img
+                src="/images/logo-mark.png"
+                alt="Logo Ruang Pangan"
+                className="w-10 h-10 rounded-xl object-contain bg-white p-0.5"
+              />
               <div>
                 <span className="font-heading font-bold text-lg tracking-tight block">
                   RUANG PANGAN
