@@ -1,10 +1,9 @@
 export function formatRupiah(amount: number): string {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    minimumFractionDigits: 0,
-    maximumFractionDigits: 0,
-  }).format(amount);
+  const safe = Number.isFinite(amount) ? Math.round(amount) : 0;
+  const absFormatted = Math.abs(safe)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return safe < 0 ? `-Rp${absFormatted}` : `Rp${absFormatted}`;
 }
 
 export function formatDateID(date: string | Date): string {
