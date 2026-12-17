@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { StarRatingInput } from "@/components/StarRatingInput";
 import { useApp } from "@/components/Providers";
 import { formatRupiah, formatDateID } from "@/lib/format";
 
@@ -343,8 +344,17 @@ export default function ProductDetailPage({
                       {[...Array(rev.rating)].map((_, i) => (
                         <Star key={i} className="w-3.5 h-3.5 fill-current" />
                       ))}
+                      <span className="text-xs font-semibold text-[#263238] ml-1">
+                        {rev.rating}/5
+                      </span>
                     </div>
-                    <p className="text-sm text-gray-700">{rev.comment}</p>
+                    {rev.comment ? (
+                      <p className="text-sm text-gray-700">{rev.comment}</p>
+                    ) : (
+                      <p className="text-xs italic text-gray-400">
+                        Memberikan penilaian bintang tanpa catatan tambahan.
+                      </p>
+                    )}
                   </div>
                 ))}
               </div>
@@ -352,34 +362,36 @@ export default function ProductDetailPage({
           </div>
 
           <div className="lg:col-span-5 bg-white rounded-3xl border border-[#E0E0E0] p-6 space-y-4 h-fit">
-            <h3 className="font-heading font-bold text-lg text-[#263238]">Tulis Ulasan</h3>
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="font-heading font-bold text-lg text-[#263238]">
+                  Penilaian Produk
+                </h3>
+                <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#FAFAFA] border border-[#E0E0E0] text-gray-500">
+                  Opsional
+                </span>
+              </div>
+              <p className="text-xs text-gray-500 mt-1">
+                Cukup pilih parameter bintang di bawah ini. Komentar bersifat opsional.
+              </p>
+            </div>
             <form onSubmit={handleReviewSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-semibold text-gray-600 mb-1.5">
-                  Rating Kualitas Panen
-                </label>
-                <select
+              <div className="p-3.5 rounded-2xl bg-[#FAFAFA] border border-[#E0E0E0]">
+                <StarRatingInput
                   value={rating}
-                  onChange={(e) => setRating(Number(e.target.value))}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0E0E0] text-sm bg-white"
-                >
-                  <option value={5}>5 Bintang — Sangat Segar</option>
-                  <option value={4}>4 Bintang — Baik</option>
-                  <option value={3}>3 Bintang — Cukup</option>
-                  <option value={2}>2 Bintang — Kurang</option>
-                  <option value={1}>1 Bintang — Buruk</option>
-                </select>
+                  onChange={setRating}
+                  label="Kualitas & Kesegaran Panen"
+                />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1.5">
-                  Komentar Anda
+                  Catatan Tambahan <span className="font-normal text-gray-400">(Opsional)</span>
                 </label>
                 <textarea
                   rows={3}
-                  required
                   value={comment}
                   onChange={(e) => setComment(e.target.value)}
-                  placeholder="Bagikan pengalaman kesegaran dan pengemasan produk..."
+                  placeholder="Boleh dikosongkan, atau tulis pengalaman kesegaran produk..."
                   className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0E0E0] text-sm"
                 />
               </div>
@@ -388,7 +400,7 @@ export default function ProductDetailPage({
                 disabled={submittingReview}
                 className="w-full py-2.5 rounded-xl bg-[#2E7D32] text-white text-sm font-semibold hover:bg-[#256628] disabled:opacity-50 cursor-pointer"
               >
-                {submittingReview ? "Mengirim..." : "Kirim Ulasan"}
+                {submittingReview ? "Mengirim..." : "Kirim Penilaian Bintang"}
               </button>
             </form>
           </div>

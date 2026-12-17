@@ -82,6 +82,9 @@ function RegisterForm() {
         setLoading(false);
         return;
       }
+      if (typeof window !== "undefined") {
+        sessionStorage.setItem("rp_force_onboarding", "1");
+      }
       await refreshUser();
       showToast("Pendaftaran berhasil! Selamat bergabung di Ruang Pangan.", "success");
       router.push(getDashboardPathForRole(data.user.role));

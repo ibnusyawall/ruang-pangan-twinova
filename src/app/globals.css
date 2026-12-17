@@ -9,6 +9,9 @@
   --rp-accent: #FFB74D;
   --rp-text: #263238;
   --rp-gray: #E0E0E0;
+  --color-star-filled: #FFB74D;
+  --color-star-empty: #E0E0E0;
+  --icon-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' d='M12 2.25c.43 0 .82.25 1 .64l2.42 4.91 5.42.79c.43.06.79.36.92.78.14.41.03.87-.28 1.17l-3.92 3.82.93 5.4c.07.43-.1.86-.45 1.12a1.1 1.1 0 0 1-1.17.08L12 18.41l-4.87 2.55a1.1 1.1 0 0 1-1.17-.08 1.12 1.12 0 0 1-.45-1.12l.93-5.4-3.92-3.82a1.12 1.12 0 0 1-.28-1.17c.13-.42.49-.72.92-.78l5.42-.79L11 2.89c.18-.39.57-.64 1-.64Z'/%3E%3C/svg%3E");
 }
 
 @theme inline {
@@ -47,6 +50,67 @@ dialog::backdrop {
   backdrop-filter: blur(4px);
   overflow: hidden;
   overscroll-behavior: contain;
+}
+
+/* Modern Web Guidance: Accessible Native Range Star Rating */
+input[type="range"].rp-rating {
+  --star-size: 2.25rem;
+  --min: 1;
+  --max: 5;
+  --step: 1;
+  --control-value: 5;
+  --_display-value: var(--preview-value, var(--control-value));
+  --_stars-bg: linear-gradient(
+    to right,
+    var(--color-star-filled) calc(var(--_display-value) * var(--star-size)),
+    var(--color-star-empty) 0
+  );
+  --_stars-mask: var(--icon-star) 0 0 / var(--star-size) var(--star-size) repeat-x;
+
+  inline-size: calc(var(--max) * var(--star-size));
+  block-size: var(--star-size);
+  appearance: none;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].rp-rating::-webkit-slider-runnable-track {
+  block-size: 100%;
+  background: var(--_stars-bg);
+  -webkit-mask: var(--_stars-mask);
+  mask: var(--_stars-mask);
+}
+
+input[type="range"].rp-rating::-moz-range-track {
+  block-size: 100%;
+  background: var(--_stars-bg);
+  mask: var(--_stars-mask);
+}
+
+input[type="range"].rp-rating::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: var(--star-size);
+  block-size: 100%;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+input[type="range"].rp-rating::-moz-range-thumb {
+  inline-size: var(--star-size);
+  block-size: 100%;
+  border: 0;
+  background: transparent;
+}
+
+@media (forced-colors: active) {
+  input[type="range"].rp-rating {
+    --color-star-filled: Highlight;
+    --color-star-empty: GrayText;
+    forced-color-adjust: none;
+  }
 }
 
 /* Accessible focus-visible ring */

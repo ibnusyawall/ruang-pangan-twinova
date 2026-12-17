@@ -14,9 +14,11 @@ import {
   CheckCircle2,
   Truck,
   AlertTriangle,
+  Star,
 } from "lucide-react";
 import { DashboardShell, DashboardNavItem } from "@/components/DashboardShell";
 import { ProductCard, ProductCardData } from "@/components/ProductCard";
+import { StarRatingInput } from "@/components/StarRatingInput";
 import { ChatPanel } from "@/components/ChatPanel";
 import { useApp } from "@/components/Providers";
 import { formatRupiah, formatDateID } from "@/lib/format";
@@ -31,7 +33,14 @@ interface OrderData {
   shippingAddress: string;
   shippingCity: string;
   createdAt: string;
-  items: { id: string; productName: string; quantityKg: number; pricePerKg: number; totalPrice: number }[];
+  items: {
+    id: string;
+    productId: string;
+    productName: string;
+    quantityKg: number;
+    pricePerKg: number;
+    totalPrice: number;
+  }[];
   payment?: { method: string; gatewayProvider: string; gatewayStatus: string } | null;
   delivery?: {
     status: string;
@@ -78,6 +87,35 @@ function KonsumenDashboardContent() {
   // Subscription state
   const [subDay, setSubDay] = useState("Senin Pagi");
   const [subAddress, setSubAddress] = useState("");
+
+  // Optional inline star rating state for completed order items
+  const [ratingTargetItemId, setRatingTargetItemId] = useState<string | null>(null);
+  const [quickStars, setQuickStars] = useState(5);
+  const [quickComment, setQuickComment] = useState("");
+  const [ratedItemIds, setRatedItemIds] = useState<Record<string, number>>({});
+  const [submittingQuickRate, setSubmittingQuickRate] = useState(false);
+
+  const submitOptionalOrderRating = async (orderItemId: string, productId: string) => {
+    setSubmittingQuickRate(true);
+    const res = await fetch("/api/reviews", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        productId,
+        rating: quickStars,
+        comment: quickComment.trim(),
+      }),
+    });
+    setSubmittingQuickRate(false);
+    if (res.ok) {
+      setRatedItemIds((prev) => ({ ...prev, [orderItemId]: quickStars }));
+      setRatingTargetItemId(null);
+      setQuickComment("");
+      showToast("Terima kasih atas penilaian bintang Anda!", "success");
+    } else {
+      showToast("Gagal menyimpan penilaian.", "error");
+    }
+  };
 
   useEffect(() => {
     if (!loadingUser && !user) {
@@ -426,13 +464,75 @@ function KonsumenDashboardContent() {
                   </div>
                 </div>
 
-                <div className="space-y-1.5 text-sm">
+                <div className="space-y-2 text-sm">
                   {ord.items.map((it) => (
-                    <div key={it.id} className="flex justify-between">
-                      <span>
-                        {it.productName} ({it.quantityKg} kg)
-                      </span>
-                      <span className="font-semibold">{formatRupiah(it.totalPrice)}</span>
+                    <div key={it.id} className="space-y-2">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span>
+                          {it.productName} ({it.quantityKg} kg)
+                        </span>
+                        <div className="flex items-center gap-3">
+                          <span className="font-semibold">{formatRupiah(it.totalPrice)}</span>
+                          {ord.status === "SELESAI" && (
+                            ratedItemIds[it.id] ? (
+                              <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#2E7D32] bg-[#E8F5E9] px-2.5 py-1 rounded-full">
+                                <Star className="w-3.5 h-3.5 text-[#FFB74D] fill-[#FFB74D]" />
+                                {ratedItemIds[it.id]}/5
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setRatingTargetItemId(
+                                    ratingTargetItemId === it.id ? null : it.id
+                                  );
+                                  setQuickStars(5);
+                                  setQuickComment("");
+                                }}
+                                className="px-2.5 py-1 rounded-lg border border-[#E0E0E0] hover:border-[#2E7D32] text-xs font-medium text-[#263238] inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <Star className="w-3.5 h-3.5 text-[#FFB74D] fill-[#FFB74D]" />
+                                <span>Beri Bintang (Opsional)</span>
+                              </button>
+                            )
+                          )}
+                        </div>
+                      </div>
+
+                      {ratingTargetItemId === it.id && (
+                        <div className="p-3.5 rounded-2xl bg-[#FAFAFA] border border-[#E0E0E0] space-y-3">
+                          <StarRatingInput
+                            value={quickStars}
+                            onChange={setQuickStars}
+                            label={`Penilaian untuk ${it.productName} (Opsional)`}
+                            sizeRem={1.85}
+                          />
+                          <input
+                            type="text"
+                            value={quickComment}
+                            onChange={(e) => setQuickComment(e.target.value)}
+                            placeholder="Catatan singkat (opsional, boleh dikosongkan)..."
+                            className="w-full px-3 py-2 rounded-xl border border-[#E0E0E0] bg-white text-xs"
+                          />
+                          <div className="flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => setRatingTargetItemId(null)}
+                              className="px-3 py-1.5 rounded-xl border border-[#E0E0E0] bg-white text-xs font-medium text-gray-600 cursor-pointer"
+                            >
+                              Lewati
+                            </button>
+                            <button
+                              type="button"
+                              disabled={submittingQuickRate}
+                              onClick={() => submitOptionalOrderRating(it.id, it.productId)}
+                              className="px-3.5 py-1.5 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold hover:bg-[#256628] disabled:opacity-50 cursor-pointer"
+                            >
+                              {submittingQuickRate ? "Menyimpan..." : "Simpan Bintang"}
+                            </button>
+                          </div>
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>

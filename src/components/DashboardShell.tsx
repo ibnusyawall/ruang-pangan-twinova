@@ -11,8 +11,10 @@ import {
   User as UserIcon,
   Home,
   CheckCheck,
+  HelpCircle,
 } from "lucide-react";
 import { useApp } from "./Providers";
+import { OnboardingTour } from "./OnboardingTour";
 import { getRoleLabel, formatDateTimeID } from "@/lib/format";
 
 export interface DashboardNavItem {
@@ -50,6 +52,28 @@ export function DashboardShell({
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [tourOpen, setTourOpen] = useState(false);
+  const [tourStep, setTourStep] = useState(0);
+
+  const highlightedNavId =
+    tourOpen && tourStep >= 1 ? navItems[tourStep - 1]?.id : undefined;
+
+  const handleTourStepChange = (nextStep: number) => {
+    setTourStep(nextStep);
+    if (nextStep >= 1 && navItems[nextStep - 1]) {
+      onTabChange(navItems[nextStep - 1].id);
+    } else if (nextStep === 0 && navItems[0]) {
+      onTabChange(navItems[0].id);
+    }
+  };
+
+  const handleTourClose = () => {
+    if (user && typeof window !== "undefined") {
+      localStorage.setItem(`rp_onboarding_seen_${user.id}`, "true");
+      sessionStorage.removeItem("rp_force_onboarding");
+    }
+    setTourOpen(false);
+  };
 
   const fetchNotifications = async () => {
     try {
@@ -66,6 +90,15 @@ export function DashboardShell({
   useEffect(() => {
     if (user) {
       fetchNotifications();
+      if (typeof window !== "undefined") {
+        const forced = sessionStorage.getItem("rp_force_onboarding") === "1";
+        const seen = localStorage.getItem(`rp_onboarding_seen_${user.id}`);
+        if (forced || !seen) {
+          setTourStep(0);
+          setTourOpen(true);
+          sessionStorage.removeItem("rp_force_onboarding");
+        }
+      }
     }
   }, [user]);
 
@@ -110,6 +143,10 @@ export function DashboardShell({
                   active
                     ? "bg-[#2E7D32] text-white shadow-xs"
                     : "text-[#263238]/80 hover:bg-[#E8F5E9] hover:text-[#2E7D32]"
+                } ${
+                  highlightedNavId === item.id
+                    ? "ring-2 ring-[#FFB74D] ring-offset-2"
+                    : ""
                 }`}
               >
                 <span className="flex items-center gap-3">
@@ -260,7 +297,22 @@ export function DashboardShell({
             </div>
           </div>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            {/* Onboarding Replay Button */}
+            <button
+              type="button"
+              onClick={() => {
+                setTourStep(0);
+                setTourOpen(true);
+              }}
+              title="Panduan Fungsi Menu Dashboard"
+              aria-label="Panduan Fungsi Menu Dashboard"
+              className="px-3 py-2 rounded-xl border border-[#E0E0E0] text-[#2E7D32] bg-[#E8F5E9]/50 hover:bg-[#E8F5E9] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+            >
+              <HelpCircle className="w-4 h-4" />
+              <span className="hidden md:inline">Panduan</span>
+            </button>
+
             {/* Notifications */}
             <div className="relative">
               <button
@@ -354,6 +406,8 @@ export function DashboardShell({
               onClick={() => onTabChange(item.id)}
               className={`relative flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-medium transition-colors ${
                 active ? "text-[#2E7D32] font-semibold" : "text-gray-500"
+              } ${
+                highlightedNavId === item.id ? "ring-2 ring-[#FFB74D]" : ""
               }`}
             >
               <span className="relative">
@@ -369,6 +423,19 @@ export function DashboardShell({
           );
         })}
       </nav>
+
+      {/* First-Time & On-Demand Interactive Role Onboarding Tour */}
+      {user && (
+        <OnboardingTour
+          open={tourOpen}
+          role={user.role}
+          userName={user.name}
+          navItems={navItems.map((n) => ({ id: n.id, label: n.label }))}
+          stepIndex={tourStep}
+          onStepChange={handleTourStepChange}
+          onClose={handleTourClose}
+        />
+      )}
     </div>
   );
 }
