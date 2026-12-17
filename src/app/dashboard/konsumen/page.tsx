@@ -19,6 +19,7 @@ import {
 import { DashboardShell, DashboardNavItem } from "@/components/DashboardShell";
 import { ProductCard, ProductCardData } from "@/components/ProductCard";
 import { StarRatingInput } from "@/components/StarRatingInput";
+import { DeliveryRouteMap } from "@/components/DeliveryRouteMap";
 import { ChatPanel } from "@/components/ChatPanel";
 import { useApp } from "@/components/Providers";
 import { formatRupiah, formatDateID } from "@/lib/format";
@@ -46,6 +47,7 @@ interface OrderData {
     status: string;
     pickupAddress: string;
     dropoffAddress: string;
+    distanceKm?: number;
     estimatedMins: number;
     courier?: { name: string; phone?: string | null } | null;
   } | null;
@@ -94,6 +96,7 @@ function KonsumenDashboardContent() {
   const [quickComment, setQuickComment] = useState("");
   const [ratedItemIds, setRatedItemIds] = useState<Record<string, number>>({});
   const [submittingQuickRate, setSubmittingQuickRate] = useState(false);
+  const [mapOrderId, setMapOrderId] = useState<string | null>(null);
 
   const submitOptionalOrderRating = async (orderItemId: string, productId: string) => {
     setSubmittingQuickRate(true);
@@ -406,7 +409,7 @@ function KonsumenDashboardContent() {
                   <span className="font-semibold">{formatRupiah(subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-gray-600">Ongkos Kirim Kurir</span>
+                  <span className="text-gray-600">Ongkos Kirim GOPANG</span>
                   <span className="font-semibold">{formatRupiah(shippingFee)}</span>
                 </div>
                 <div className="flex justify-between pt-2 border-t border-[#E0E0E0] text-base font-bold text-[#2E7D32]">
@@ -538,26 +541,49 @@ function KonsumenDashboardContent() {
                 </div>
 
                 {ord.delivery && (
-                  <div className="p-3.5 rounded-xl bg-[#FAFAFA] border border-[#E0E0E0] flex flex-wrap items-center justify-between gap-3 text-xs">
-                    <div className="flex items-center gap-2">
-                      <Truck className="w-4 h-4 text-[#2E7D32]" />
-                      <span>
-                        Status Kurir:{" "}
-                        <strong className="text-[#263238]">
-                          {ord.delivery.status.replace(/_/g, " ")}
-                        </strong>
-                        {ord.delivery.courier && ` (${ord.delivery.courier.name})`}
-                      </span>
+                  <div className="space-y-3">
+                    <div className="p-3.5 rounded-xl bg-[#FAFAFA] border border-[#E0E0E0] flex flex-wrap items-center justify-between gap-3 text-xs">
+                      <div className="flex items-center gap-2">
+                        <Truck className="w-4 h-4 text-[#2E7D32]" />
+                        <span>
+                          Status GOPANG:{" "}
+                          <strong className="text-[#263238]">
+                            {ord.delivery.status.replace(/_/g, " ")}
+                          </strong>
+                          {ord.delivery.courier && ` (${ord.delivery.courier.name})`}
+                        </span>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setMapOrderId(mapOrderId === ord.id ? null : ord.id)
+                          }
+                          className="px-3 py-1.5 rounded-xl border border-[#E0E0E0] bg-white hover:bg-[#E8F5E9] text-[#2E7D32] font-semibold cursor-pointer"
+                        >
+                          {mapOrderId === ord.id ? "Tutup Peta" : "Lacak Peta Pengiriman"}
+                        </button>
+                        {ord.status !== "SELESAI" && ord.status !== "DIBATALKAN" && (
+                          <button
+                            type="button"
+                            onClick={() => confirmOrderDone(ord.id)}
+                            className="px-3.5 py-1.5 rounded-xl bg-[#2E7D32] text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <CheckCircle2 className="w-3.5 h-3.5" />
+                            <span>Konfirmasi Pesanan Selesai</span>
+                          </button>
+                        )}
+                      </div>
                     </div>
-                    {ord.status !== "SELESAI" && ord.status !== "DIBATALKAN" && (
-                      <button
-                        type="button"
-                        onClick={() => confirmOrderDone(ord.id)}
-                        className="px-3.5 py-1.5 rounded-xl bg-[#2E7D32] text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>Konfirmasi Pesanan Selesai</span>
-                      </button>
+
+                    {mapOrderId === ord.id && (
+                      <DeliveryRouteMap
+                        pickupAddress={ord.delivery.pickupAddress}
+                        dropoffAddress={ord.delivery.dropoffAddress}
+                        deliveryStatus={ord.delivery.status}
+                        distanceKm={ord.delivery.distanceKm}
+                        estimatedMins={ord.delivery.estimatedMins}
+                      />
                     )}
                   </div>
                 )}

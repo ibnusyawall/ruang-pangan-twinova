@@ -12,6 +12,7 @@ import {
   PackageCheck,
 } from "lucide-react";
 import { DashboardShell, DashboardNavItem } from "@/components/DashboardShell";
+import { DeliveryRouteMap } from "@/components/DeliveryRouteMap";
 import { ChatPanel } from "@/components/ChatPanel";
 import { useApp } from "@/components/Providers";
 import { formatRupiah, formatDateTimeID } from "@/lib/format";
@@ -21,6 +22,7 @@ export default function KurirDashboardPage() {
   const { user, loadingUser, refreshUser, showToast } = useApp();
   const [activeTab, setActiveTab] = useState("tersedia");
   const [deliveries, setDeliveries] = useState<any[]>([]);
+  const [previewMapOrderId, setPreviewMapOrderId] = useState<string | null>(null);
 
   useEffect(() => {
     if (!loadingUser && (!user || (user.role !== "KURIR" && user.role !== "ADMIN"))) {
@@ -87,8 +89,8 @@ export default function KurirDashboardPage() {
 
   return (
     <DashboardShell
-      title="Dashboard Mitra Kurir"
-      subtitle={`${user?.courierProfile?.vehicleType || "Armada"} • ${
+      title="Dashboard Mitra GOPANG"
+      subtitle={`Layanan Kurir GOPANG • ${user?.courierProfile?.vehicleType || "Armada"} • ${
         user?.courierProfile?.serviceArea || "Area Layanan"
       }`}
       navItems={navItems}
@@ -102,7 +104,7 @@ export default function KurirDashboardPage() {
           </span>
           <div>
             <p className="font-heading font-bold text-sm text-[#263238]">
-              Status Ketersediaan Mitra
+              Status Ketersediaan Mitra GOPANG
             </p>
             <p className="text-xs text-gray-500">
               {user?.courierProfile?.isAvailable ? "Aktif menerima order" : "Tidak aktif"}
@@ -127,7 +129,7 @@ export default function KurirDashboardPage() {
           <h2 className="font-heading font-bold text-lg">Pesanan Pengiriman Tersedia</h2>
           {available.length === 0 ? (
             <div className="bg-white rounded-2xl border border-[#E0E0E0] p-10 text-center text-sm text-gray-500">
-              Belum ada pesanan baru yang menunggu kurir.
+              Belum ada pesanan baru yang menunggu kurir GOPANG.
             </div>
           ) : (
             available.map((del) => (
@@ -154,13 +156,37 @@ export default function KurirDashboardPage() {
                     </p>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => updateDelivery(del.orderId, "KURIR_DITUGASKAN")}
-                  className="px-5 py-2.5 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold hover:bg-[#256628] cursor-pointer"
-                >
-                  Terima Pengiriman
-                </button>
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => updateDelivery(del.orderId, "KURIR_DITUGASKAN")}
+                    className="px-5 py-2.5 rounded-xl bg-[#2E7D32] text-white text-xs font-semibold hover:bg-[#256628] cursor-pointer"
+                  >
+                    Terima Pengiriman
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPreviewMapOrderId(previewMapOrderId === del.orderId ? null : del.orderId)
+                    }
+                    className="px-4 py-2.5 rounded-xl border border-[#E0E0E0] bg-white hover:bg-[#FAFAFA] text-xs font-semibold text-[#263238] inline-flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <Navigation className="w-3.5 h-3.5 text-[#2E7D32]" />
+                    <span>
+                      {previewMapOrderId === del.orderId ? "Sembunyikan Peta" : "Lihat Peta Lokasi"}
+                    </span>
+                  </button>
+                </div>
+
+                {previewMapOrderId === del.orderId && (
+                  <DeliveryRouteMap
+                    pickupAddress={del.pickupAddress}
+                    dropoffAddress={del.dropoffAddress}
+                    deliveryStatus={del.status}
+                    distanceKm={del.distanceKm}
+                    estimatedMins={del.estimatedMins}
+                  />
+                )}
               </div>
             ))
           )}
@@ -169,13 +195,14 @@ export default function KurirDashboardPage() {
 
       {activeTab === "aktif" && (
         <div className="space-y-4">
-          <h2 className="font-heading font-bold text-lg">Pengiriman Sedang Berjalan</h2>
-          {!mapsConfigured && (
-            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-              Google Maps API belum dikonfigurasi (`NEXT_PUBLIC_GOOGLE_MAPS_API_KEY`). Gunakan tombol
-              Navigasi Peta untuk membuka rute langsung di Google Maps.
-            </div>
-          )}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="font-heading font-bold text-lg">Pengiriman Sedang Berjalan</h2>
+            <span className="px-3 py-1 rounded-full bg-[#E8F5E9] text-[#2E7D32] text-xs font-semibold">
+              {mapsConfigured
+                ? "Google Maps Directions API Aktif"
+                : "Peta Interaktif Google Maps Embed Aktif"}
+            </span>
+          </div>
           {active.length === 0 ? (
             <div className="bg-white rounded-2xl border border-[#E0E0E0] p-10 text-center text-sm text-gray-500">
               Tidak ada pengiriman aktif saat ini.
@@ -211,6 +238,14 @@ export default function KurirDashboardPage() {
                     <strong>Antar ke:</strong> {del.dropoffAddress} ({del.order.buyer?.name})
                   </p>
                 </div>
+
+                <DeliveryRouteMap
+                  pickupAddress={del.pickupAddress}
+                  dropoffAddress={del.dropoffAddress}
+                  deliveryStatus={del.status}
+                  distanceKm={del.distanceKm}
+                  estimatedMins={del.estimatedMins}
+                />
 
                 <div className="flex flex-wrap gap-2">
                   {del.status === "KURIR_DITUGASKAN" && (

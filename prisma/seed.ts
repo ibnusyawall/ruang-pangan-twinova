@@ -148,9 +148,9 @@ async function main() {
 
   const courier = await prisma.user.upsert({
     where: { email: "kurir@ruangpangan.id" },
-    update: {},
+    update: { name: "GOPANG" },
     create: {
-      name: "Agus Pratama",
+      name: "GOPANG",
       email: "kurir@ruangpangan.id",
       phone: "081777889900",
       passwordHash,
@@ -589,7 +589,7 @@ async function main() {
         {
           userId: consumer.id,
           title: "Pesanan Dalam Perjalanan",
-          message: `Pesanan ${order.orderNumber} sedang diantar oleh mitra kurir Agus Pratama.`,
+          message: `Pesanan ${order.orderNumber} sedang diantar oleh mitra kurir GOPANG.`,
           type: "DELIVERY",
           link: "/dashboard/konsumen",
         },
@@ -623,7 +623,7 @@ async function main() {
             },
             {
               senderId: farmerUser1.id,
-              content: "Sudah Bu Rina, baru kami petik pukul 05.30 pagi tadi. Sudah diserahkan ke kurir Agus ya!",
+              content: "Sudah Bu Rina, baru kami petik pukul 05.30 pagi tadi. Sudah diserahkan ke kurir GOPANG ya!",
             },
           ],
         },

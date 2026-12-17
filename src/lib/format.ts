@@ -39,7 +39,7 @@ export function getRoleLabel(role: string): string {
     PETANI: "Petani Mitra",
     KONSUMEN: "Konsumen",
     PEMBELI_BISNIS: "Pembeli Bisnis (UMKM/HoReCa)",
-    KURIR: "Mitra Kurir",
+    KURIR: "Mitra Kurir GOPANG",
   };
   return labels[role] || role;
 }

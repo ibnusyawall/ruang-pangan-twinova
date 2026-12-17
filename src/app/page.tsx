@@ -287,8 +287,8 @@ export default async function LandingPage() {
               },
               {
                 step: "05",
-                title: "Kurir Mengantarkan",
-                desc: "Mitra kurir mengantar langsung dengan pelacakan status real-time.",
+                title: "GOPANG Mengantarkan",
+                desc: "Mitra kurir GOPANG mengantar langsung dengan pelacakan status real-time.",
                 icon: <Truck className="w-5 h-5" />,
               },
             ].map((item) => (
@@ -362,7 +362,7 @@ export default async function LandingPage() {
                   },
                   {
                     title: "Distribusi Lebih Efisien",
-                    desc: "Didukung mitra kurir terintegrasi untuk pengiriman ritel maupun grosir.",
+                    desc: "Didukung kurir GOPANG terintegrasi untuk pengiriman ritel maupun grosir.",
                     icon: <Truck className="w-5 h-5" />,
                   },
                   {
@@ -417,7 +417,7 @@ export default async function LandingPage() {
                   href="/register?role=KURIR"
                   className="px-6 py-3.5 rounded-xl bg-white/15 text-white font-semibold text-sm text-center hover:bg-white/25 transition-colors border border-white/20"
                 >
-                  Gabung Mitra Kurir
+                  Gabung Mitra GOPANG
                 </Link>
               </div>
             </div>

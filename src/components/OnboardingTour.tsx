@@ -85,7 +85,7 @@ const ROLE_WELCOME: Record<
         quickTip: "Klik tombol '+ Tambah Produk' setiap kali ada jadwal panen baru.",
       },
       pesanan: {
-        whatFor: "Memproses pesanan masuk: Terima, Siapkan Produk, hingga Serahkan ke Mitra Kurir.",
+        whatFor: "Memproses pesanan masuk: Terima, Siapkan Produk, hingga Serahkan ke Kurir GOPANG.",
         purpose:
           "Menjaga alur pemenuhan pesanan tetap rapi sehingga hasil panen tiba segar di tangan pembeli.",
         quickTip: "Segera klik 'Terima' saat pesanan masuk agar pembeli mendapat notifikasi otomatis.",
@@ -150,9 +150,9 @@ const ROLE_WELCOME: Record<
     },
   },
   KURIR: {
-    headline: "Selamat Datang di Dashboard Mitra Kurir!",
+    headline: "Selamat Datang di Dashboard Mitra GOPANG!",
     intro:
-      "Jembatan logistik yang mengantarkan kesegaran panen dari kebun petani langsung ke lokasi pembeli.",
+      "Layanan kurir resmi Ruang Pangan (GOPANG) yang mengantarkan kesegaran panen langsung ke lokasi pembeli.",
     steps: {
       tersedia: {
         whatFor: "Melihat daftar pesanan baru yang siap dijemput lengkap dengan rute & ongkos antar.",

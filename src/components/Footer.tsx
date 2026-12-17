@@ -40,7 +40,7 @@ const VIDEO_EPISODES = [
     duration: "03:20",
     title: "Sortasi Pascapanen & Pengiriman Kurang dari 24 Jam",
     summary:
-      "Proses penyortiran, pengemasan ramah lingkungan berventilasi, dan pengantaran oleh Mitra Kurir Ruang Pangan.",
+      "Proses penyortiran, pengemasan ramah lingkungan berventilasi, dan pengantaran oleh Mitra Kurir GOPANG.",
     poster: "/images/fresh-harvest-crate.jpg",
     highlights: [
       "Bebas residu berlebih dengan kategori khusus Organik & Hidroponik",

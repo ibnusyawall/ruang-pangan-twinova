@@ -28,8 +28,8 @@ const ROLES = [
   },
   {
     id: "KURIR",
-    label: "Mitra Kurir",
-    desc: "Antar hasil panen segar & dapatkan penghasilan",
+    label: "Mitra Kurir GOPANG",
+    desc: "Antar hasil panen segar bersama GOPANG & dapatkan penghasilan",
     icon: <Truck className="w-5 h-5" />,
   },
 ];

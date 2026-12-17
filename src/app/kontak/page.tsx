@@ -24,7 +24,7 @@ const INQUIRY_CATEGORIES = [
   { id: "Kemitraan Petani", label: "Kemitraan Petani / Kelompok Tani" },
   { id: "Pengadaan Bisnis (HoReCa/UMKM)", label: "Pengadaan Bisnis (UMKM, Restoran, Hotel)" },
   { id: "Layanan Konsumen", label: "Layanan Konsumen & Langganan Sayur" },
-  { id: "Pendaftaran Mitra Kurir", label: "Pendaftaran Mitra Kurir Logistik" },
+  { id: "Pendaftaran Mitra GOPANG", label: "Pendaftaran Mitra Kurir GOPANG" },
   { id: "Pertanyaan Umum", label: "Pertanyaan Umum & Kerja Sama Media" },
 ];
 
@@ -63,7 +63,7 @@ const FAQS = [
   },
   {
     q: "Berapa lama waktu pengiriman dari kebun hingga sampai ke pembeli?",
-    a: "Hasil pertanian dipanen pagi hari sesuai pesanan dan dikirimkan dalam waktu kurang dari 24 jam melalui jaringan Mitra Kurir berpendingin maupun reguler.",
+    a: "Hasil pertanian dipanen pagi hari sesuai pesanan dan dikirimkan dalam waktu kurang dari 24 jam melalui jaringan Mitra Kurir GOPANG berpendingin maupun reguler.",
   },
   {
     q: "Bagaimana transparansi komisi dan pembayaran untuk petani?",
@@ -84,6 +84,7 @@ export default function KontakPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [ticketId, setTicketId] = useState<string | null>(null);
+  const [selectedHubIndex, setSelectedHubIndex] = useState(0);
 
   useEffect(() => {
     if (user) {
@@ -388,28 +389,58 @@ export default function KontakPage() {
             {/* Right: Regional Hubs & Role Shortcuts */}
             <div className="lg:col-span-5 space-y-6">
               <div className="bg-white rounded-3xl border border-[#E0E0E0] p-6 space-y-4">
-                <h2 className="font-heading font-bold text-lg text-[#263238]">
-                  Kantor &amp; Hub Distribusi Kami
-                </h2>
-                <div className="space-y-3.5">
-                  {REGIONAL_HUBS.map((hub) => (
-                    <div
-                      key={hub.name}
-                      className="p-4 rounded-2xl bg-[#FAFAFA] border border-[#E0E0E0] space-y-1.5"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#E8F5E9] text-[#2E7D32]">
-                          {hub.badge}
-                        </span>
-                        <span className="text-xs text-gray-500 font-medium">{hub.city}</span>
-                      </div>
-                      <h3 className="font-heading font-semibold text-sm text-[#263238] pt-0.5">
-                        {hub.name}
-                      </h3>
-                      <p className="text-xs text-gray-600 leading-relaxed">{hub.address}</p>
-                      <p className="text-xs font-semibold text-[#2E7D32] pt-0.5">{hub.phone}</p>
-                    </div>
-                  ))}
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="font-heading font-bold text-lg text-[#263238]">
+                    Kantor &amp; Hub Distribusi Kami
+                  </h2>
+                  <span className="text-[11px] font-semibold text-[#2E7D32] bg-[#E8F5E9] px-2.5 py-0.5 rounded-full">
+                    Klik untuk Peta
+                  </span>
+                </div>
+
+                {/* Live Interactive Hub Map */}
+                <div className="rounded-2xl overflow-hidden border border-[#E0E0E0] h-52 bg-[#E8F5E9]/40">
+                  <iframe
+                    key={REGIONAL_HUBS[selectedHubIndex].address}
+                    title={`Peta Lokasi ${REGIONAL_HUBS[selectedHubIndex].name}`}
+                    src={`https://maps.google.com/maps?q=${encodeURIComponent(
+                      REGIONAL_HUBS[selectedHubIndex].address
+                    )}&t=m&z=14&ie=UTF8&iwloc=near&output=embed`}
+                    loading="lazy"
+                    referrerPolicy="no-referrer-when-downgrade"
+                    className="w-full h-full border-0"
+                    allowFullScreen
+                  />
+                </div>
+
+                <div className="space-y-3">
+                  {REGIONAL_HUBS.map((hub, idx) => {
+                    const active = selectedHubIndex === idx;
+                    return (
+                      <button
+                        key={hub.name}
+                        type="button"
+                        onClick={() => setSelectedHubIndex(idx)}
+                        className={`w-full text-left p-4 rounded-2xl border space-y-1.5 transition-all cursor-pointer ${
+                          active
+                            ? "bg-[#E8F5E9]/60 border-[#2E7D32] ring-1 ring-[#2E7D32]"
+                            : "bg-[#FAFAFA] border-[#E0E0E0] hover:border-[#4CAF50]"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-white text-[#2E7D32] border border-[#E0E0E0]">
+                            {hub.badge}
+                          </span>
+                          <span className="text-xs text-gray-500 font-medium">{hub.city}</span>
+                        </div>
+                        <h3 className="font-heading font-semibold text-sm text-[#263238] pt-0.5">
+                          {hub.name}
+                        </h3>
+                        <p className="text-xs text-gray-600 leading-relaxed">{hub.address}</p>
+                        <p className="text-xs font-semibold text-[#2E7D32] pt-0.5">{hub.phone}</p>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
@@ -449,7 +480,7 @@ export default function KontakPage() {
                   >
                     <span className="flex items-center gap-2">
                       <Truck className="w-4 h-4 text-[#FFB74D]" />
-                      Daftar Sebagai Mitra Kurir
+                      Daftar Sebagai Mitra GOPANG
                     </span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>

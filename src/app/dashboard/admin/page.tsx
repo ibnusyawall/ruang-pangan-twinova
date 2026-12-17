@@ -334,24 +334,43 @@ export default function AdminDashboardPage() {
                 </h2>
                 <div className="space-y-3 text-xs">
                   {[
-                    { name: "Midtrans Payment Gateway", connected: data.integrations.midtrans, env: "MIDTRANS_SERVER_KEY" },
-                    { name: "Xendit Payment Gateway", connected: data.integrations.xendit, env: "XENDIT_SECRET_KEY" },
-                    { name: "Google Maps API", connected: data.integrations.googleMaps, env: "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY" },
+                    {
+                      name: "Midtrans Payment Gateway",
+                      connected: data.integrations.midtrans,
+                      env: "MIDTRANS_SERVER_KEY",
+                      fallbackActive: false,
+                    },
+                    {
+                      name: "Xendit Payment Gateway",
+                      connected: data.integrations.xendit,
+                      env: "XENDIT_SECRET_KEY",
+                      fallbackActive: false,
+                    },
+                    {
+                      name: "Google Maps Navigasi & Lokasi",
+                      connected: data.integrations.googleMaps,
+                      env: "NEXT_PUBLIC_GOOGLE_MAPS_API_KEY",
+                      fallbackActive: true,
+                    },
                   ].map((intg) => (
                     <div
                       key={intg.name}
-                      className="p-3.5 rounded-xl bg-[#FAFAFA] border border-[#E0E0E0] flex items-center justify-between"
+                      className="p-3.5 rounded-xl bg-[#FAFAFA] border border-[#E0E0E0] flex items-center justify-between gap-3"
                     >
                       <div>
                         <p className="font-semibold text-sm text-[#263238]">{intg.name}</p>
                         <p className="text-gray-500 font-mono text-[11px]">{intg.env}</p>
                       </div>
                       {intg.connected ? (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E8F5E9] text-[#2E7D32] font-semibold">
-                          <CheckCircle2 className="w-3.5 h-3.5" /> Terhubung
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E8F5E9] text-[#2E7D32] font-semibold shrink-0">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> API Key Aktif
+                        </span>
+                      ) : intg.fallbackActive ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E8F5E9] text-[#2E7D32] font-semibold shrink-0">
+                          <CheckCircle2 className="w-3.5 h-3.5" /> Peta Embed Aktif
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 font-semibold">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 font-semibold shrink-0">
                           <AlertCircle className="w-3.5 h-3.5" /> Belum Terhubung
                         </span>
                       )}

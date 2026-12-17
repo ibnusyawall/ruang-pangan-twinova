@@ -11,7 +11,7 @@ const DEMO_ACCOUNTS = [
   { label: "Petani", email: "petani@ruangpangan.id" },
   { label: "Konsumen", email: "konsumen@ruangpangan.id" },
   { label: "Bisnis (UMKM)", email: "bisnis@ruangpangan.id" },
-  { label: "Mitra Kurir", email: "kurir@ruangpangan.id" },
+  { label: "Kurir GOPANG", email: "kurir@ruangpangan.id" },
   { label: "Admin", email: "admin@ruangpangan.id" },
 ];
 

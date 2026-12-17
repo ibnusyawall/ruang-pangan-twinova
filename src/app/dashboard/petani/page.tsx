@@ -381,7 +381,7 @@ export default function PetaniDashboardPage() {
                           onClick={() => updateOrderItemStatus(ord.id, item.id, "DISERAHKAN")}
                           className="px-3 py-1.5 rounded-xl bg-[#FFB74D] text-[#263238] text-xs font-bold cursor-pointer"
                         >
-                          Serahkan ke Kurir
+                          Serahkan ke GOPANG
                         </button>
                       )}
                     </div>
