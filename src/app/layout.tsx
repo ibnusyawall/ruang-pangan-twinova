@@ -21,7 +21,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" data-scroll-behavior="smooth" className="h-full antialiased">
+    <html
+      lang="id"
+      data-scroll-behavior="smooth"
+      style={{ colorScheme: "light" }}
+      className="h-full antialiased"
+    >
+      <head>
+        <meta name="color-scheme" content="light only" />
+      </head>
       <body className="min-h-full flex flex-col bg-[#FFFDF5] text-[#252A25]">
         <Providers>{children}</Providers>
       </body>

@@ -267,10 +267,11 @@ export default async function LandingPage() {
           <div className="w-full overflow-hidden leading-none">
             <svg
               viewBox="0 0 1440 56"
+              height="48"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
               aria-hidden="true"
-              className="w-full h-10 lg:h-14 block"
+              className="w-full h-10 lg:h-12 block"
               preserveAspectRatio="none"
             >
               <path
@@ -290,7 +291,7 @@ export default async function LandingPage() {
               href="/dashboard/konsumen?tab=langganan"
               className="group rounded-3xl bg-[#FFF4DC] border border-[#F4C542]/40 p-5 sm:p-6 flex items-center justify-between gap-4 hover:shadow-md transition-all overflow-hidden relative"
             >
-              <div className="space-y-2 z-10 max-w-xs">
+              <div className="space-y-2 z-10 flex-1 min-w-0">
                 <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#F4C542] text-[#252A25] text-[10px] sm:text-[11px] font-bold">
                   Langganan Hemat
                 </span>
@@ -304,18 +305,25 @@ export default async function LandingPage() {
                   Berlangganan Sekarang <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
-              <img
-                src="/images/fresh-harvest-crate.jpg"
-                alt="Paket sayur segar mingguan"
-                className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl object-cover shadow-sm shrink-0 group-hover:scale-105 transition-transform"
-              />
+              <div
+                style={{ width: 112, height: 112 }}
+                className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden shadow-sm shrink-0"
+              >
+                <img
+                  src="/images/fresh-harvest-crate.jpg"
+                  alt="Paket sayur segar mingguan"
+                  width={112}
+                  height={112}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                />
+              </div>
             </Link>
 
             <Link
               href="/register?role=PEMBELI_BISNIS"
               className="group rounded-3xl bg-[#EAF4E7] border border-[#4CAF50]/30 p-5 sm:p-6 flex items-center justify-between gap-4 hover:shadow-md transition-all overflow-hidden relative"
             >
-              <div className="space-y-2 z-10 max-w-xs">
+              <div className="space-y-2 z-10 flex-1 min-w-0">
                 <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#245C38] text-white text-[10px] sm:text-[11px] font-bold">
                   Khusus UMKM &amp; HoReCa
                 </span>
@@ -329,10 +337,15 @@ export default async function LandingPage() {
                   Daftar Akun Bisnis <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </div>
-              <div className="w-24 h-24 sm:w-32 sm:h-32 rounded-2xl overflow-hidden shadow-sm shrink-0 relative">
+              <div
+                style={{ width: 112, height: 112 }}
+                className="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl overflow-hidden shadow-sm shrink-0"
+              >
                 <img
                   src="/images/hero-farmer.jpg"
                   alt="Petani pemasok grosir restoran dan UMKM"
+                  width={112}
+                  height={112}
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                 />
               </div>

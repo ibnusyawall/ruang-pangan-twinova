@@ -132,10 +132,11 @@ export function Footer() {
         <div className="w-full overflow-hidden leading-none bg-[#FFFDF5]">
           <svg
             viewBox="0 0 1440 48"
+            height="36"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             aria-hidden="true"
-            className="w-full h-7 sm:h-10 block"
+            className="w-full h-7 sm:h-9 block"
             preserveAspectRatio="none"
           >
             <path
