@@ -35,6 +35,12 @@ const ROLE_WELCOME: Record<
           "Memudahkan Anda menemukan panen terbaru dari petani terdekat dengan harga yang transparan.",
         quickTip: "Gunakan filter kategori atau kolom pencarian untuk memilih bahan dapur hari ini.",
       },
+      scan: {
+        whatFor: "Memindai QR kemasan hasil panen (atau cek kode batch) untuk melacak asal kebun petani.",
+        purpose:
+          "Menjamin transparansi Farm-to-Table sehingga Anda tahu persis kebun dan lokasi panen pangan Anda.",
+        quickTip: "Di HP, ketuk tombol bulat Scan di tengah navigasi bawah kapan saja.",
+      },
       keranjang: {
         whatFor: "Mengatur jumlah belanjaan (kg), alamat rumah, dan memilih metode pembayaran.",
         purpose:

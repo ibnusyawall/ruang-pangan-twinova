@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState, Suspense } from "react";
+import Link from "next/link";
 import { useSearchParams, useRouter } from "next/navigation";
 import {
   ShoppingBag,
@@ -15,8 +16,15 @@ import {
   Truck,
   AlertTriangle,
   Star,
+  QrCode,
+  User as UserIcon,
+  LogOut,
+  ChevronRight,
+  Home,
 } from "lucide-react";
 import { DashboardShell, DashboardNavItem } from "@/components/DashboardShell";
+import { KonsumenMobileDock } from "@/components/KonsumenMobileDock";
+import { HarvestScannerPanel } from "@/components/HarvestScannerPanel";
 import { ProductCard, ProductCardData } from "@/components/ProductCard";
 import { StarRatingInput } from "@/components/StarRatingInput";
 import { DeliveryRouteMap } from "@/components/DeliveryRouteMap";
@@ -66,7 +74,7 @@ interface SubscriptionData {
 function KonsumenDashboardContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, loadingUser, cartItems, cartCount, refreshCart, showToast } = useApp();
+  const { user, loadingUser, cartItems, cartCount, refreshCart, logout, showToast } = useApp();
 
   const initialTab = searchParams.get("tab") || "katalog";
   const initialPeer = searchParams.get("peer") || undefined;
@@ -238,8 +246,9 @@ function KonsumenDashboardContent() {
 
   const navItems: DashboardNavItem[] = [
     { id: "katalog", label: "Belanja", icon: <ShoppingBag className="w-4 h-4" /> },
+    { id: "scan", label: "Scan Panen", icon: <QrCode className="w-4 h-4" /> },
     { id: "keranjang", label: "Keranjang", icon: <ShoppingCart className="w-4 h-4" />, badge: cartCount },
-    { id: "pesanan", label: "Pesanan", icon: <Package className="w-4 h-4" />, badge: orders.length },
+    { id: "pesanan", label: "Riwayat", icon: <Package className="w-4 h-4" />, badge: orders.length },
     { id: "langganan", label: "Langganan", icon: <CalendarSync className="w-4 h-4" /> },
     { id: "favorit", label: "Favorit", icon: <Heart className="w-4 h-4" /> },
     { id: "chat", label: "Chat Petani", icon: <MessageCircle className="w-4 h-4" /> },
@@ -254,7 +263,40 @@ function KonsumenDashboardContent() {
       navItems={navItems}
       activeTab={activeTab}
       onTabChange={setActiveTab}
+      customMobileNav={
+        <KonsumenMobileDock
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
+          cartCount={cartCount}
+          ordersCount={orders.length}
+        />
+      }
     >
+      {/* Mobile Quick Feature Pills so Langganan, Favorit & Chat remain 1-tap accessible */}
+      <div className="lg:hidden flex items-center gap-2 overflow-x-auto no-scrollbar pb-4 -mx-4 px-4">
+        {[
+          { id: "katalog", label: "Belanja Segar" },
+          { id: "langganan", label: "Langganan 50rb" },
+          { id: "favorit", label: `Favorit (${favorites.length})` },
+          { id: "chat", label: "Chat Petani" },
+        ].map((pill) => {
+          const active = activeTab === pill.id;
+          return (
+            <button
+              key={pill.id}
+              type="button"
+              onClick={() => setActiveTab(pill.id)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                active
+                  ? "bg-[#245C38] text-white shadow-2xs"
+                  : "bg-white border border-[#E3E8E2] text-[#252A25]"
+              }`}
+            >
+              {pill.label}
+            </button>
+          );
+        })}
+      </div>
       {activeTab === "katalog" && (
         <div className="space-y-6">
           <div className="bg-white rounded-2xl border border-[#E3E8E2] p-4 flex flex-col sm:flex-row gap-3">
@@ -713,6 +755,130 @@ function KonsumenDashboardContent() {
       )}
 
       {activeTab === "chat" && <ChatPanel initialPeerId={initialPeer} />}
+
+      {activeTab === "scan" && (
+        <HarvestScannerPanel
+          products={products}
+          onGoToCart={() => setActiveTab("keranjang")}
+        />
+      )}
+
+      {activeTab === "profil" && user && (
+        <div className="space-y-5 max-w-2xl mx-auto">
+          {/* Profile Summary Card */}
+          <div className="bg-white rounded-3xl border border-[#E3E8E2] p-5 sm:p-6 flex items-center justify-between gap-4 shadow-2xs">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <span className="w-14 h-14 rounded-2xl bg-[#EAF4E7] text-[#245C38] font-heading font-bold text-xl flex items-center justify-center shrink-0">
+                {user.name.charAt(0).toUpperCase()}
+              </span>
+              <div className="min-w-0">
+                <h2 className="font-heading font-bold text-lg text-[#252A25] truncate">
+                  {user.name}
+                </h2>
+                <p className="text-xs text-gray-500 truncate">{user.email}</p>
+                <p className="text-xs text-[#245C38] font-medium mt-0.5 truncate">
+                  {user.city || "Indonesia"}
+                </p>
+              </div>
+            </div>
+            <Link
+              href="/profile"
+              className="px-4 py-2 rounded-full bg-[#EAF4E7] text-[#245C38] text-xs font-bold hover:bg-[#245C38] hover:text-white transition-colors shrink-0"
+            >
+              Edit Profil
+            </Link>
+          </div>
+
+          {/* Mobile App Menu Hub */}
+          <div className="bg-white rounded-3xl border border-[#E3E8E2] divide-y divide-[#E3E8E2] overflow-hidden shadow-2xs">
+            {[
+              {
+                label: "Langganan Paket Sayur Dapur",
+                desc: "Kelola pengiriman sayur rutin Rp50.000/minggu",
+                icon: <CalendarSync className="w-5 h-5 text-[#245C38]" />,
+                onClick: () => setActiveTab("langganan"),
+              },
+              {
+                label: `Wishlist & Produk Favorit (${favorites.length})`,
+                desc: "Daftar hasil panen langganan keluarga Anda",
+                icon: <Heart className="w-5 h-5 text-[#245C38]" />,
+                onClick: () => setActiveTab("favorit"),
+              },
+              {
+                label: "Chat Langsung dengan Petani",
+                desc: "Tanyakan kesegaran & stok kebun hari ini",
+                icon: <MessageCircle className="w-5 h-5 text-[#245C38]" />,
+                onClick: () => setActiveTab("chat"),
+              },
+            ].map((menu) => (
+              <button
+                key={menu.label}
+                type="button"
+                onClick={menu.onClick}
+                className="w-full p-4 flex items-center justify-between gap-3 hover:bg-[#FFFDF5] text-left transition-colors cursor-pointer"
+              >
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <span className="w-10 h-10 rounded-xl bg-[#EAF4E7] flex items-center justify-center shrink-0">
+                    {menu.icon}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-heading font-semibold text-sm text-[#252A25] truncate">
+                      {menu.label}
+                    </p>
+                    <p className="text-xs text-gray-500 truncate">{menu.desc}</p>
+                  </div>
+                </div>
+                <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
+              </button>
+            ))}
+
+            <Link
+              href="/profile"
+              className="w-full p-4 flex items-center justify-between gap-3 hover:bg-[#FFFDF5] transition-colors"
+            >
+              <div className="flex items-center gap-3.5">
+                <span className="w-10 h-10 rounded-xl bg-[#EAF4E7] flex items-center justify-center shrink-0">
+                  <UserIcon className="w-5 h-5 text-[#245C38]" />
+                </span>
+                <div>
+                  <p className="font-heading font-semibold text-sm text-[#252A25]">
+                    Pengaturan Akun &amp; Alamat
+                  </p>
+                  <p className="text-xs text-gray-500">Ubah nomor HP, kota, dan alamat rumah</p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
+            </Link>
+
+            <Link
+              href="/"
+              className="w-full p-4 flex items-center justify-between gap-3 hover:bg-[#FFFDF5] transition-colors"
+            >
+              <div className="flex items-center gap-3.5">
+                <span className="w-10 h-10 rounded-xl bg-[#FFF4DC] flex items-center justify-center shrink-0">
+                  <Home className="w-5 h-5 text-[#245C38]" />
+                </span>
+                <div>
+                  <p className="font-heading font-semibold text-sm text-[#252A25]">
+                    Kembali ke Beranda Utama
+                  </p>
+                  <p className="text-xs text-gray-500">Lihat halaman utama publik Ruang Panganku</p>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
+            </Link>
+          </div>
+
+          <button
+            type="button"
+            onClick={logout}
+            className="w-full py-3.5 rounded-2xl border border-red-200 bg-white text-red-600 text-sm font-semibold hover:bg-red-50 inline-flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Keluar dari Akun</span>
+          </button>
+        </div>
+      )}
     </DashboardShell>
   );
 }

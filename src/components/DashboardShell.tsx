@@ -39,6 +39,7 @@ export function DashboardShell({
   navItems,
   activeTab,
   onTabChange,
+  customMobileNav,
   children,
 }: {
   title: string;
@@ -46,6 +47,7 @@ export function DashboardShell({
   navItems: DashboardNavItem[];
   activeTab: string;
   onTabChange: (tabId: string) => void;
+  customMobileNav?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const { user, logout } = useApp();
@@ -278,7 +280,7 @@ export function DashboardShell({
       )}
 
       {/* Main Content */}
-      <div className="flex-1 flex flex-col min-w-0 pb-20 lg:pb-8">
+      <div className="flex-1 flex flex-col min-w-0 pb-28 lg:pb-8">
         <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E0E0E0] px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
@@ -393,36 +395,40 @@ export function DashboardShell({
       </div>
 
       {/* Mobile Bottom Navigation */}
-      <nav
-        aria-label="Navigasi Cepat Mobile"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E0E0E0] px-2 py-1.5 flex items-center justify-around shadow-lg"
-      >
-        {navItems.slice(0, 5).map((item) => {
-          const active = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => onTabChange(item.id)}
-              className={`relative flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-medium transition-colors ${
-                active ? "text-[#2E7D32] font-semibold" : "text-gray-500"
-              } ${
-                highlightedNavId === item.id ? "ring-2 ring-[#FFB74D]" : ""
-              }`}
-            >
-              <span className="relative">
-                {item.icon}
-                {item.badge !== undefined && item.badge > 0 && (
-                  <span className="absolute -top-1.5 -right-2 min-w-4 h-4 px-1 rounded-full bg-[#FFB74D] text-[#263238] text-[9px] font-bold flex items-center justify-center">
-                    {item.badge}
-                  </span>
-                )}
-              </span>
-              <span className="truncate max-w-14">{item.label}</span>
-            </button>
-          );
-        })}
-      </nav>
+      {customMobileNav ? (
+        customMobileNav
+      ) : (
+        <nav
+          aria-label="Navigasi Cepat Mobile"
+          className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white border-t border-[#E0E0E0] px-2 py-1.5 flex items-center justify-around shadow-lg"
+        >
+          {navItems.slice(0, 5).map((item) => {
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onTabChange(item.id)}
+                className={`relative flex flex-col items-center gap-0.5 px-2 py-1 rounded-xl text-[10px] font-medium transition-colors ${
+                  active ? "text-[#2E7D32] font-semibold" : "text-gray-500"
+                } ${
+                  highlightedNavId === item.id ? "ring-2 ring-[#FFB74D]" : ""
+                }`}
+              >
+                <span className="relative">
+                  {item.icon}
+                  {item.badge !== undefined && item.badge > 0 && (
+                    <span className="absolute -top-1.5 -right-2 min-w-4 h-4 px-1 rounded-full bg-[#FFB74D] text-[#263238] text-[9px] font-bold flex items-center justify-center">
+                      {item.badge}
+                    </span>
+                  )}
+                </span>
+                <span className="truncate max-w-14">{item.label}</span>
+              </button>
+            );
+          })}
+        </nav>
+      )}
 
       {/* First-Time & On-Demand Interactive Role Onboarding Tour */}
       {user && (
