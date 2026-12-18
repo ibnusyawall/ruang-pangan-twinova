@@ -455,7 +455,7 @@ export default function KontakPage() {
                 </p>
                 <div className="space-y-2">
                   <Link
-                    href="/register?role=PETANI"
+                    href="/mitra-petani"
                     className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 transition-colors text-xs font-semibold"
                   >
                     <span className="flex items-center gap-2">
@@ -475,7 +475,7 @@ export default function KontakPage() {
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                   <Link
-                    href="/register?role=KURIR"
+                    href="/mitra-gopang"
                     className="flex items-center justify-between px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 transition-colors text-xs font-semibold"
                   >
                     <span className="flex items-center gap-2">

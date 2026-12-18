@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, Suspense } from "react";
+import React, { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Sprout, ShoppingBag, Building2, Truck, ArrowRight } from "lucide-react";
@@ -10,27 +10,15 @@ import { getDashboardPathForRole } from "@/lib/auth-client";
 const ROLES = [
   {
     id: "KONSUMEN",
-    label: "Konsumen",
-    desc: "Belanja sayur & buah segar untuk keluarga",
+    label: "Konsumen Rumah Tangga",
+    desc: "Belanja sayur, buah & paket dapur segar untuk keluarga",
     icon: <ShoppingBag className="w-5 h-5" />,
   },
   {
-    id: "PETANI",
-    label: "Petani Mitra",
-    desc: "Jual hasil panen langsung tanpa tengkulak",
-    icon: <Sprout className="w-5 h-5" />,
-  },
-  {
     id: "PEMBELI_BISNIS",
-    label: "Pembeli Bisnis",
-    desc: "UMKM kuliner, restoran, hotel & katering",
+    label: "Pembeli Bisnis (UMKM / HoReCa)",
+    desc: "Pengadaan grosir untuk kuliner, katering, restoran & hotel",
     icon: <Building2 className="w-5 h-5" />,
-  },
-  {
-    id: "KURIR",
-    label: "Mitra Kurir GOPANG",
-    desc: "Antar hasil panen segar bersama GOPANG & dapatkan penghasilan",
-    icon: <Truck className="w-5 h-5" />,
   },
 ];
 
@@ -40,6 +28,15 @@ function RegisterForm() {
   const { refreshUser, showToast } = useApp();
 
   const initialRole = searchParams.get("role") || "KONSUMEN";
+
+  useEffect(() => {
+    if (initialRole === "KURIR") {
+      router.replace("/mitra-gopang");
+    } else if (initialRole === "PETANI") {
+      router.replace("/mitra-petani");
+    }
+  }, [initialRole, router]);
+
   const [role, setRole] = useState(
     ROLES.some((r) => r.id === initialRole) ? initialRole : "KONSUMEN"
   );
@@ -49,9 +46,7 @@ function RegisterForm() {
   const [password, setPassword] = useState("");
   const [city, setCity] = useState("Bandung");
   const [address, setAddress] = useState("");
-  const [farmName, setFarmName] = useState("");
   const [businessName, setBusinessName] = useState("");
-  const [vehicleType, setVehicleType] = useState("Motor Box");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -71,9 +66,7 @@ function RegisterForm() {
           role,
           city,
           address,
-          farmName,
           businessName,
-          vehicleType,
         }),
       });
       const data = await res.json();
@@ -109,10 +102,10 @@ function RegisterForm() {
             </span>
           </Link>
           <h1 className="font-heading font-bold text-2xl sm:text-3xl text-[#263238] mt-4">
-            Daftar Akun Ruang Pangan
+            Daftar Akun Pembeli Ruang Pangan
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Pilih peran Anda dalam ekosistem pertanian digital Indonesia.
+            Belanja hasil panen segar untuk kebutuhan rumah tangga maupun usaha kuliner Anda.
           </p>
         </div>
 
@@ -126,7 +119,7 @@ function RegisterForm() {
           {/* Role Picker */}
           <div>
             <span className="block text-xs font-semibold text-[#263238] mb-2">
-              Pilih Jenis Akun
+              Pilih Jenis Akun Pembeli
             </span>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {ROLES.map((r) => {
@@ -249,22 +242,6 @@ function RegisterForm() {
               </div>
             </div>
 
-            {role === "PETANI" && (
-              <div>
-                <label className="block text-xs font-semibold text-[#263238] mb-1">
-                  Nama Kebun / Kelompok Tani
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={farmName}
-                  onChange={(e) => setFarmName(e.target.value)}
-                  placeholder="Contoh: Kebun Segar Lembang"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0E0E0] text-sm"
-                />
-              </div>
-            )}
-
             {role === "PEMBELI_BISNIS" && (
               <div>
                 <label className="block text-xs font-semibold text-[#263238] mb-1">
@@ -281,23 +258,6 @@ function RegisterForm() {
               </div>
             )}
 
-            {role === "KURIR" && (
-              <div>
-                <label className="block text-xs font-semibold text-[#263238] mb-1">
-                  Jenis Kendaraan Pengiriman
-                </label>
-                <select
-                  value={vehicleType}
-                  onChange={(e) => setVehicleType(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[#E0E0E0] text-sm bg-white"
-                >
-                  <option value="Motor Box">Motor Box</option>
-                  <option value="Mobil Pickup">Mobil Pickup</option>
-                  <option value="Mobil Pickup Pendingin">Mobil Pickup Pendingin</option>
-                </select>
-              </div>
-            )}
-
             <button
               type="submit"
               disabled={loading}
@@ -307,6 +267,44 @@ function RegisterForm() {
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
+
+          {/* Separate Mitra Petani & Mitra GOPANG Callouts */}
+          <div className="pt-2 border-t border-[#E0E0E0] space-y-2.5">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+              Pendaftaran Khusus Mitra Ekosistem (Halaman Terpisah)
+            </p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <Link
+                href="/mitra-petani"
+                className="p-3.5 rounded-2xl bg-[#FAFAFA] border border-[#E0E0E0] hover:border-[#2E7D32] hover:bg-[#E8F5E9]/40 flex items-start gap-2.5 transition-colors"
+              >
+                <span className="w-8 h-8 rounded-lg bg-[#E8F5E9] text-[#2E7D32] flex items-center justify-center shrink-0">
+                  <Sprout className="w-4 h-4" />
+                </span>
+                <div className="text-xs">
+                  <p className="font-semibold text-[#263238]">Gabung Petani Mitra &rarr;</p>
+                  <p className="text-gray-500 mt-0.5">
+                    Khusus petani &amp; kelompok tani yang ingin menjual hasil panen.
+                  </p>
+                </div>
+              </Link>
+
+              <Link
+                href="/mitra-gopang"
+                className="p-3.5 rounded-2xl bg-[#FAFAFA] border border-[#E0E0E0] hover:border-[#2E7D32] hover:bg-[#E8F5E9]/40 flex items-start gap-2.5 transition-colors"
+              >
+                <span className="w-8 h-8 rounded-lg bg-[#E8F5E9] text-[#2E7D32] flex items-center justify-center shrink-0">
+                  <Truck className="w-4 h-4" />
+                </span>
+                <div className="text-xs">
+                  <p className="font-semibold text-[#263238]">Gabung Mitra GOPANG &rarr;</p>
+                  <p className="text-gray-500 mt-0.5">
+                    Khusus pengemudi kurir logistik pengantar komoditas pangan.
+                  </p>
+                </div>
+              </Link>
+            </div>
+          </div>
 
           <p className="text-center text-xs text-gray-600">
             Sudah punya akun?{" "}

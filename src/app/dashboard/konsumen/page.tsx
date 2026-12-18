@@ -282,7 +282,7 @@ function KonsumenDashboardContent() {
             </select>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+          <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
             {products.map((p) => (
               <ProductCard
                 key={p.id}
@@ -698,7 +698,7 @@ function KonsumenDashboardContent() {
               Belum ada produk favorit.
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5">
               {favorites.map((fav) => (
                 <ProductCard
                   key={fav.id}

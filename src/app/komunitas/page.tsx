@@ -33,7 +33,7 @@ export default function KomunitasPage() {
               jadwal panen raya dan kolaborasi pasokan.
             </p>
             <Link
-              href="/register?role=PETANI"
+              href="/mitra-petani"
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#2E7D32] hover:underline"
             >
               <span>Gabung Komunitas Petani</span>

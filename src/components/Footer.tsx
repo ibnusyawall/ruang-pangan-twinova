@@ -18,6 +18,7 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { useApp } from "./Providers";
+import { MobileBottomNav } from "./MobileBottomNav";
 
 const VIDEO_EPISODES = [
   {
@@ -125,8 +126,25 @@ export function Footer() {
   );
 
   return (
-    <footer id="kontak" className="bg-[#263238] text-white mt-auto">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <>
+      <footer id="kontak" className="bg-[#1F2721] text-white mt-auto relative">
+        {/* Subtle Organic Wave Top Transition (Desktop Reference 2 Aesthetic) */}
+        <div className="w-full overflow-hidden leading-none bg-[#FFFDF5]">
+          <svg
+            viewBox="0 0 1440 48"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+            className="w-full h-7 sm:h-10 block"
+            preserveAspectRatio="none"
+          >
+            <path
+              d="M0 24C240 52 480 0 720 20C960 40 1200 4 1440 24V48H0V24Z"
+              fill="#1F2721"
+            />
+          </svg>
+        </div>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-24 md:pb-14">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
           {/* Brand */}
           <div className="space-y-4">
@@ -138,9 +156,9 @@ export function Footer() {
               />
               <div>
                 <span className="font-heading font-bold text-lg tracking-tight block">
-                  RUANG PANGAN
+                  RUANG PANGANKU
                 </span>
-                <span className="text-xs text-[#FFB74D]">Agritech Marketplace Indonesia</span>
+                <span className="text-xs text-[#F4C542]">Fresh Organic Agritech Indonesia</span>
               </div>
             </div>
             <p className="text-sm text-gray-300 leading-relaxed">
@@ -209,10 +227,18 @@ export function Footer() {
               </li>
               <li>
                 <Link
-                  href="/register?role=PETANI"
+                  href="/mitra-petani"
                   className="hover:text-[#FFB74D] transition-colors"
                 >
                   Bergabung Sebagai Petani
+                </Link>
+              </li>
+              <li>
+                <Link
+                  href="/mitra-gopang"
+                  className="hover:text-[#FFB74D] transition-colors"
+                >
+                  Gabung Mitra Kurir GOPANG
                 </Link>
               </li>
             </ul>
@@ -600,6 +626,8 @@ export function Footer() {
           </div>
         </div>
       </dialog>
-    </footer>
+      </footer>
+      <MobileBottomNav />
+    </>
   );
 }

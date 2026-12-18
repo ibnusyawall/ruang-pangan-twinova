@@ -3,9 +3,9 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 
 export const metadata: Metadata = {
-  title: "RUANG PANGAN — Dari Tangan Petani, Langsung ke Dapur Anda",
+  title: "RUANG PANGANKU — Dari Tangan Petani, Langsung ke Dapur Anda",
   description:
-    "Ekosistem marketplace pertanian digital yang menghubungkan petani lokal Indonesia langsung dengan konsumen, UMKM, restoran, hotel, dan mitra logistik.",
+    "Ekosistem marketplace pertanian digital yang menghubungkan petani lokal Indonesia langsung dengan konsumen, UMKM, restoran, hotel, dan mitra logistik GOPANG.",
   icons: {
     icon: [
       { url: "/images/logo-mark.png?v=2", type: "image/png" },
@@ -22,7 +22,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" data-scroll-behavior="smooth" className="h-full antialiased">
-      <body className="min-h-full flex flex-col bg-[#FAFAFA] text-[#263238]">
+      <body className="min-h-full flex flex-col bg-[#FFFDF5] text-[#252A25]">
         <Providers>{children}</Providers>
       </body>
     </html>

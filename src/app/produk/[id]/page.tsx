@@ -55,6 +55,14 @@ interface ProductDetail {
   }[];
 }
 
+const QUALITY_TAGS = [
+  "Segar Baru Panen",
+  "Bersih & Mulus",
+  "Kualitas Sesuai Deskripsi",
+  "Kemasan Rapi & Aman",
+  "Timbangan Pas",
+];
+
 export default function ProductDetailPage({
   params,
 }: {
@@ -66,8 +74,15 @@ export default function ProductDetailPage({
   const [loading, setLoading] = useState(true);
   const [qty, setQty] = useState(1);
   const [rating, setRating] = useState(5);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [comment, setComment] = useState("");
   const [submittingReview, setSubmittingReview] = useState(false);
+
+  const toggleTag = (tag: string) => {
+    setSelectedTags((prev) =>
+      prev.includes(tag) ? prev.filter((t) => t !== tag) : [...prev, tag]
+    );
+  };
 
   const loadProduct = async () => {
     setLoading(true);
@@ -89,15 +104,19 @@ export default function ProductDetailPage({
       showToast("Silakan masuk untuk menulis ulasan.", "info");
       return;
     }
+    const tagPrefix = selectedTags.length > 0 ? `[${selectedTags.join(", ")}] ` : "";
+    const finalComment = `${tagPrefix}${comment.trim()}`.trim();
+
     setSubmittingReview(true);
     const res = await fetch("/api/reviews", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ productId: id, rating, comment }),
+      body: JSON.stringify({ productId: id, rating, comment: finalComment }),
     });
     setSubmittingReview(false);
     if (res.ok) {
       setComment("");
+      setSelectedTags([]);
       showToast("Terima kasih atas ulasan Anda!", "success");
       await loadProduct();
     } else {
@@ -188,12 +207,12 @@ export default function ProductDetailPage({
                 <span className="px-3 py-1 rounded-full bg-[#E8F5E9] text-[#2E7D32] text-xs font-semibold">
                   {product.category.name}
                 </span>
-                {product.isOrganic && (
+                {product.isOrganic && product.category.slug !== "organik" && (
                   <span className="px-3 py-1 rounded-full bg-[#2E7D32] text-white text-xs font-semibold">
                     Organik
                   </span>
                 )}
-                {product.isHydroponic && (
+                {product.isHydroponic && product.category.slug !== "hidroponik" && (
                   <span className="px-3 py-1 rounded-full bg-[#4CAF50] text-white text-xs font-semibold">
                     Hidroponik
                   </span>
@@ -383,9 +402,35 @@ export default function ProductDetailPage({
                   label="Kualitas & Kesegaran Panen"
                 />
               </div>
+              <div className="space-y-1.5">
+                <span className="block text-xs font-semibold text-gray-600">
+                  Sorotan Kualitas Pangan{" "}
+                  <span className="font-normal text-gray-400">(Opsional)</span>
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {QUALITY_TAGS.map((tag) => {
+                    const active = selectedTags.includes(tag);
+                    return (
+                      <button
+                        key={tag}
+                        type="button"
+                        onClick={() => toggleTag(tag)}
+                        className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors cursor-pointer ${
+                          active
+                            ? "bg-[#2E7D32] text-white border-[#2E7D32]"
+                            : "bg-white text-[#263238] border-[#E0E0E0] hover:bg-[#E8F5E9]"
+                        }`}
+                      >
+                        {tag}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-600 mb-1.5">
-                  Catatan Tambahan <span className="font-normal text-gray-400">(Opsional)</span>
+                  Komentar Kualitas Produk Pangan{" "}
+                  <span className="font-normal text-gray-400">(Opsional)</span>
                 </label>
                 <textarea
                   rows={3}

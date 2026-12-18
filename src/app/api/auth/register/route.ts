@@ -18,10 +18,15 @@ export async function POST(req: Request) {
       province,
       address,
       farmName,
+      farmSizeHa,
+      bio,
+      bankName,
+      bankAccount,
       businessName,
       businessType,
       vehicleType,
       plateNumber,
+      serviceArea,
     } = body;
 
     if (!name || !email || !password || !role) {
@@ -73,6 +78,10 @@ export async function POST(req: Request) {
           location: `${city || "Bandung"}, ${province || "Jawa Barat"}`,
           city: city || "Bandung",
           province: province || "Jawa Barat",
+          farmSizeHa: farmSizeHa ? Number(farmSizeHa) : null,
+          bio: bio ? String(bio).trim() : null,
+          bankName: bankName ? String(bankName).trim() : null,
+          bankAccount: bankAccount ? String(bankAccount).trim() : null,
           isVerifiedFarmer: false,
         },
       });
@@ -91,9 +100,9 @@ export async function POST(req: Request) {
       await prisma.courierProfile.create({
         data: {
           userId: user.id,
-          vehicleType: vehicleType || "Motor Box",
-          plateNumber: plateNumber || "D 0000 RP",
-          serviceArea: city || "Bandung Raya",
+          vehicleType: vehicleType || "Motor Box Pangan",
+          plateNumber: plateNumber || "D 0000 GP",
+          serviceArea: serviceArea || city || "Bandung Raya",
           isAvailable: true,
         },
       });
