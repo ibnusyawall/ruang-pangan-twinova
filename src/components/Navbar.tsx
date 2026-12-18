@@ -63,6 +63,25 @@ export function Navbar() {
   const [dropdownOpen, setDropdownOpen] = useState(false);
 
   const searchBoxRef = useRef<HTMLDivElement>(null);
+  const hasPageSearch = pathname === "/" || pathname === "/produk";
+
+  // Reset expandable mobile search when navigating
+  useEffect(() => {
+    setMobileSearchOpen(false);
+    setDropdownOpen(false);
+  }, [pathname]);
+
+  const handleMobileSearchClick = () => {
+    if (hasPageSearch) {
+      const pageInput = document.getElementById("main-product-search") as HTMLInputElement | null;
+      if (pageInput) {
+        pageInput.scrollIntoView({ behavior: "smooth", block: "center" });
+        pageInput.focus();
+        return;
+      }
+    }
+    setMobileSearchOpen((v) => !v);
+  };
 
   // Close live search dropdown when clicking outside
   useEffect(() => {
@@ -157,7 +176,8 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Live Desktop Search Bar (md and up) */}
+          {/* Live Desktop Search Bar (md and up, hidden on /produk which has its own full search bar) */}
+          {pathname !== "/produk" && (
           <div ref={searchBoxRef} className="hidden md:block relative flex-1 max-w-xs lg:max-w-sm">
             <form
               onSubmit={handleSearchSubmit}
@@ -274,18 +294,21 @@ export function Navbar() {
               </div>
             )}
           </div>
+          )}
 
           {/* Right Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Mobile Search Toggle */}
-            <button
-              type="button"
-              onClick={() => setMobileSearchOpen((v) => !v)}
-              aria-label="Cari Produk"
-              className="md:hidden p-2 rounded-full bg-[#EAF4E7]/80 text-[#245C38] hover:bg-[#EAF4E7] transition-colors cursor-pointer"
-            >
-              <Search className="w-4 h-4" />
-            </button>
+            {/* Mobile Search Button (focuses on-page search on / and /produk, toggles bar elsewhere) */}
+            {!hasPageSearch && (
+              <button
+                type="button"
+                onClick={handleMobileSearchClick}
+                aria-label="Cari Produk"
+                className="md:hidden p-2 rounded-full bg-[#EAF4E7]/80 text-[#245C38] hover:bg-[#EAF4E7] transition-colors cursor-pointer"
+              >
+                <Search className="w-4 h-4" />
+              </button>
+            )}
 
             {/* Open Wishlist Link (Works WITHOUT Login!) */}
             <Link
@@ -373,8 +396,8 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Expandable Mobile Live Search Bar */}
-        {mobileSearchOpen && (
+        {/* Expandable Mobile Live Search Bar (only on pages without an on-page search bar) */}
+        {mobileSearchOpen && !hasPageSearch && (
           <div className="md:hidden pb-3 pt-1 space-y-2">
             <form
               onSubmit={handleSearchSubmit}

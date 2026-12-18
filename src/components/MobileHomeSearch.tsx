@@ -61,6 +61,7 @@ export function MobileHomeSearch() {
       >
         <Search className="w-4 h-4 text-[#245C38] shrink-0" />
         <input
+          id="main-product-search"
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}

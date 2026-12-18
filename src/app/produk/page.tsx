@@ -152,6 +152,7 @@ function CatalogContent() {
           >
             <Search className="w-4 h-4 text-[#245C38] shrink-0" />
             <input
+              id="main-product-search"
               type="text"
               value={inputQ}
               onChange={(e) => setInputQ(e.target.value)}
