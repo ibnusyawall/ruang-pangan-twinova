@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState, use } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   MapPin,
   Star,
@@ -69,7 +70,8 @@ export default function ProductDetailPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = use(params);
-  const { user, addToCart, showToast } = useApp();
+  const router = useRouter();
+  const { user, addToCart, isFavorite, toggleFavorite, showToast } = useApp();
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [qty, setQty] = useState(1);
@@ -125,21 +127,14 @@ export default function ProductDetailPage({
   };
 
   const handleToggleFavorite = async () => {
-    if (!user) {
-      showToast("Silakan masuk untuk menyimpan favorit.", "info");
-      return;
-    }
-    const res = await fetch("/api/favorites", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ productId: id }),
-    });
+    await toggleFavorite(id);
+  };
+
+  const handleBuyNow = async () => {
+    if (!product) return;
+    const res = await addToCart(product.id, qty);
     if (res.ok) {
-      const data = await res.json();
-      showToast(
-        data.favorited ? "Disimpan ke daftar favorit." : "Dihapus dari favorit.",
-        "info"
-      );
+      router.push("/keranjang");
     }
   };
 
@@ -325,19 +320,32 @@ export default function ProductDetailPage({
                 type="button"
                 onClick={() => addToCart(product.id, qty)}
                 disabled={product.stockKg <= 0}
-                className="flex-1 py-3 px-6 rounded-xl bg-[#2E7D32] text-white text-sm font-semibold hover:bg-[#256628] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+                className="flex-1 py-3 px-5 rounded-full bg-[#245C38] text-white text-xs sm:text-sm font-semibold hover:bg-[#1b472b] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer shadow-sm"
               >
-                <ShoppingCart className="w-4 h-4" />
-                <span>Tambahkan ke Keranjang</span>
+                <ShoppingCart className="w-4 h-4 text-[#F4C542]" />
+                <span>+ Keranjang</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleBuyNow}
+                disabled={product.stockKg <= 0}
+                className="py-3 px-5 rounded-full bg-[#F4C542] text-[#252A25] text-xs sm:text-sm font-bold hover:bg-[#eab933] disabled:opacity-50 cursor-pointer shadow-xs"
+              >
+                Beli Sekarang
               </button>
 
               <button
                 type="button"
                 onClick={handleToggleFavorite}
                 aria-label="Simpan ke Favorit"
-                className="p-3 rounded-xl border border-[#E0E0E0] text-[#263238] hover:bg-[#E8F5E9] hover:text-[#2E7D32] cursor-pointer"
+                className={`p-3 rounded-full border transition-colors cursor-pointer ${
+                  isFavorite(product.id)
+                    ? "bg-red-500 border-red-500 text-white"
+                    : "border-[#E3E8E2] text-[#252A25] hover:bg-[#EAF4E7]"
+                }`}
               >
-                <Heart className="w-5 h-5" />
+                <Heart className={`w-5 h-5 ${isFavorite(product.id) ? "fill-current" : ""}`} />
               </button>
             </div>
           </div>

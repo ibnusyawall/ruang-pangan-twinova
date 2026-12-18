@@ -1,22 +1,29 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, Suspense } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { Sprout, Lock, Mail, ArrowRight } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Lock, Mail, ArrowRight, ArrowLeft } from "lucide-react";
 import { useApp } from "@/components/Providers";
 import { getDashboardPathForRole } from "@/lib/auth-client";
 
 const DEMO_ACCOUNTS = [
-  { label: "Petani", email: "petani@ruangpangan.id" },
   { label: "Konsumen", email: "konsumen@ruangpangan.id" },
+  { label: "Petani", email: "petani@ruangpangan.id" },
   { label: "Bisnis (UMKM)", email: "bisnis@ruangpangan.id" },
   { label: "Kurir GOPANG", email: "kurir@ruangpangan.id" },
   { label: "Admin", email: "admin@ruangpangan.id" },
 ];
 
-export default function LoginPage() {
+function LoginContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const redirectParam = searchParams.get("redirect");
+  const safeRedirect =
+    redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")
+      ? redirectParam
+      : null;
+
   const { refreshUser, showToast } = useApp();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -41,7 +48,7 @@ export default function LoginPage() {
       }
       await refreshUser();
       showToast(`Selamat datang, ${data.user.name}!`, "success");
-      router.push(getDashboardPathForRole(data.user.role));
+      router.push(safeRedirect || getDashboardPathForRole(data.user.role));
     } catch {
       setError("Terjadi kesalahan jaringan.");
       setLoading(false);
@@ -55,41 +62,56 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md space-y-6">
+    <div className="min-h-screen bg-[#FFFDF5] flex flex-col justify-center py-10 px-4 sm:px-6 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md space-y-5">
+        <div>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#E3E8E2] text-xs font-semibold text-[#245C38] hover:bg-[#EAF4E7] transition-colors shadow-2xs"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Kembali ke Beranda</span>
+          </Link>
+        </div>
+
         <div className="text-center">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <img
               src="/images/logo-mark.png"
-              alt="Logo Ruang Pangan"
-              className="w-11 h-11 rounded-2xl object-contain bg-white border border-[#E0E0E0]/70 p-0.5 shadow-sm"
+              alt="Logo Ruang Panganku"
+              className="w-11 h-11 rounded-2xl object-contain bg-white border border-[#E3E8E2] p-0.5 shadow-sm"
             />
-            <span className="font-heading font-bold text-2xl text-[#263238]">
-              RUANG <span className="text-[#2E7D32]">PANGAN</span>
+            <span className="font-heading font-bold text-2xl text-[#252A25]">
+              RUANG <span className="text-[#245C38]">PANGANKU</span>
             </span>
           </Link>
-          <h1 className="font-heading font-bold text-2xl text-[#263238] mt-5">
+          <h1 className="font-heading font-bold text-2xl text-[#252A25] mt-5">
             Masuk ke Akun Anda
           </h1>
           <p className="text-sm text-gray-500 mt-1">
-            Dari Tangan Petani, Langsung ke Dapur Anda.
+            {safeRedirect === "/keranjang"
+              ? "Masuk untuk melanjutkan checkout — isi keranjang Anda otomatis tersinkronisasi."
+              : "Dari Tangan Petani, Langsung ke Dapur Anda."}
           </p>
         </div>
 
-        <div className="bg-white rounded-3xl border border-[#E0E0E0] p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="bg-white rounded-3xl border border-[#E3E8E2] p-6 sm:p-8 shadow-sm space-y-6">
           {error && (
-            <div role="alert" className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium">
+            <div
+              role="alert"
+              className="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-medium"
+            >
               {error}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="email" className="block text-xs font-semibold text-[#263238] mb-1.5">
+              <label htmlFor="email" className="block text-xs font-semibold text-[#252A25] mb-1.5">
                 Alamat Email
               </label>
-              <div className="relative">
-                <Mail className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <div className="h-11 px-3.5 rounded-xl bg-[#FFFDF5] border border-[#E3E8E2] focus-within:border-[#245C38] focus-within:bg-white flex items-center gap-2.5">
+                <Mail className="w-4 h-4 text-[#245C38] shrink-0" />
                 <input
                   id="email"
                   name="email"
@@ -99,25 +121,25 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@email.com"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E0E0E0] text-sm focus:border-[#2E7D32] outline-none"
+                  className="flex-1 min-w-0 bg-transparent text-sm outline-none"
                 />
               </div>
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="password" className="block text-xs font-semibold text-[#263238]">
+                <label htmlFor="password" className="block text-xs font-semibold text-[#252A25]">
                   Kata Sandi
                 </label>
                 <Link
                   href="/forgot-password"
-                  className="text-xs font-medium text-[#2E7D32] hover:underline"
+                  className="text-xs font-medium text-[#245C38] hover:underline"
                 >
                   Lupa kata sandi?
                 </Link>
               </div>
-              <div className="relative">
-                <Lock className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <div className="h-11 px-3.5 rounded-xl bg-[#FFFDF5] border border-[#E3E8E2] focus-within:border-[#245C38] focus-within:bg-white flex items-center gap-2.5">
+                <Lock className="w-4 h-4 text-[#245C38] shrink-0" />
                 <input
                   id="password"
                   name="password"
@@ -127,7 +149,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E0E0E0] text-sm focus:border-[#2E7D32] outline-none"
+                  className="flex-1 min-w-0 bg-transparent text-sm outline-none"
                 />
               </div>
             </div>
@@ -135,7 +157,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 rounded-xl bg-[#2E7D32] text-white font-semibold text-sm hover:bg-[#256628] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer shadow-sm"
+              className="w-full py-3 rounded-full bg-[#245C38] text-white font-semibold text-sm hover:bg-[#1b472b] disabled:opacity-50 inline-flex items-center justify-center gap-2 cursor-pointer shadow-sm"
             >
               <span>{loading ? "Memproses..." : "Masuk Sekarang"}</span>
               <ArrowRight className="w-4 h-4" />
@@ -143,7 +165,7 @@ export default function LoginPage() {
           </form>
 
           {/* Demo Accounts Quick Fill */}
-          <div className="pt-4 border-t border-[#E0E0E0] space-y-2.5">
+          <div className="pt-4 border-t border-[#E3E8E2] space-y-2.5">
             <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider text-center">
               Akses Cepat Akun Uji Coba (Password: Password123!)
             </p>
@@ -153,7 +175,7 @@ export default function LoginPage() {
                   key={acc.email}
                   type="button"
                   onClick={() => fillDemo(acc.email)}
-                  className="px-2.5 py-1.5 rounded-lg bg-[#E8F5E9] text-[#2E7D32] text-xs font-semibold hover:bg-[#2E7D32] hover:text-white transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-full bg-[#EAF4E7] text-[#245C38] text-xs font-semibold hover:bg-[#245C38] hover:text-white transition-colors cursor-pointer"
                 >
                   {acc.label}
                 </button>
@@ -163,12 +185,23 @@ export default function LoginPage() {
 
           <p className="text-center text-xs text-gray-600">
             Belum memiliki akun?{" "}
-            <Link href="/register" className="font-semibold text-[#2E7D32] hover:underline">
+            <Link
+              href={safeRedirect ? `/register?redirect=${encodeURIComponent(safeRedirect)}` : "/register"}
+              className="font-semibold text-[#245C38] hover:underline"
+            >
               Daftar Sekarang
             </Link>
           </p>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="p-10 text-center text-sm">Memuat...</div>}>
+      <LoginContent />
+    </Suspense>
   );
 }

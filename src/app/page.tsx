@@ -111,7 +111,7 @@ export default async function LandingPage() {
             {[
               {
                 label: "Paket 50rb",
-                href: "/dashboard/konsumen?tab=langganan",
+                href: "/paket-sayur",
                 icon: <Sparkles className="w-4 h-4 text-[#245C38]" />,
                 bg: "bg-[#FFF4DC]",
               },
@@ -288,7 +288,7 @@ export default async function LandingPage() {
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-8 pb-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
             <Link
-              href="/dashboard/konsumen?tab=langganan"
+              href="/paket-sayur"
               className="group rounded-3xl bg-[#FFF4DC] border border-[#F4C542]/40 p-5 sm:p-6 flex items-center justify-between gap-4 hover:shadow-md transition-all overflow-hidden relative"
             >
               <div className="space-y-2 z-10 flex-1 min-w-0">

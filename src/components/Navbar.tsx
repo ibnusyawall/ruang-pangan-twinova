@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -12,50 +12,111 @@ import {
   User as UserIcon,
   Search,
   Heart,
-  Bell,
+  Plus,
+  ArrowRight,
 } from "lucide-react";
 import { useApp } from "./Providers";
 import { getDashboardPathForRole } from "@/lib/auth-client";
+import { formatRupiah } from "@/lib/format";
+
+interface QuickSearchProduct {
+  id: string;
+  name: string;
+  pricePerKg: number;
+  unit: string;
+  category?: { name: string };
+  farmer: { farmName: string; city: string };
+  images: { url: string; isPrimary: boolean }[];
+}
 
 const DESKTOP_NAV_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/#kategori", label: "Kategori" },
   { href: "/produk", label: "Belanja" },
-  { href: "/#tentang", label: "Tentang Kami" },
+  { href: "/paket-sayur", label: "Paket Dapur" },
+  { href: "/harga-pasar", label: "Harga Pasar" },
   { href: "/mitra-petani", label: "Untuk Petani" },
   { href: "/kontak", label: "Kontak" },
 ];
 
 const MOBILE_DRAWER_LINKS = [
   { href: "/", label: "Home" },
-  { href: "/produk", label: "Belanja & Katalog" },
+  { href: "/produk", label: "Belanja Semua Produk" },
+  { href: "/keranjang", label: "Keranjang Belanja" },
+  { href: "/favorit", label: "Wishlist & Favorit" },
+  { href: "/paket-sayur", label: "Paket Sayur Dapur Rp50rb" },
   { href: "/harga-pasar", label: "Harga Pasar Harian" },
   { href: "/mitra-petani", label: "Daftar Petani Mitra" },
   { href: "/mitra-gopang", label: "Gabung Mitra GOPANG" },
-  { href: "/komunitas", label: "Komunitas & Edukasi" },
   { href: "/kontak", label: "Kontak & Bantuan" },
 ];
 
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, cartCount, logout } = useApp();
+  const { user, cartCount, favoriteCount, addToCart, logout } = useApp();
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [suggestions, setSuggestions] = useState<QuickSearchProduct[]>([]);
+  const [searching, setSearching] = useState(false);
+  const [dropdownOpen, setDropdownOpen] = useState(false);
+
+  const searchBoxRef = useRef<HTMLDivElement>(null);
+
+  // Close live search dropdown when clicking outside
+  useEffect(() => {
+    const handleOutside = (e: MouseEvent) => {
+      if (searchBoxRef.current && !searchBoxRef.current.contains(e.target as Node)) {
+        setDropdownOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleOutside);
+    return () => document.removeEventListener("mousedown", handleOutside);
+  }, []);
+
+  // Debounced live product search
+  useEffect(() => {
+    const trimmed = searchQuery.trim();
+    if (!trimmed) {
+      setSuggestions([]);
+      setSearching(false);
+      return;
+    }
+
+    setSearching(true);
+    const timer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/products?q=${encodeURIComponent(trimmed)}`, {
+          cache: "no-store",
+        });
+        if (res.ok) {
+          const data = await res.json();
+          setSuggestions((data.products || []).slice(0, 5));
+        }
+      } catch {
+        setSuggestions([]);
+      } finally {
+        setSearching(false);
+      }
+    }, 180);
+
+    return () => clearTimeout(timer);
+  }, [searchQuery]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = searchQuery.trim();
+    setDropdownOpen(false);
     setMobileSearchOpen(false);
     setMobileOpen(false);
     router.push(trimmed ? `/produk?q=${encodeURIComponent(trimmed)}` : "/produk");
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E3E8E2] shadow-[0_2px_12px_rgba(36,92,56,0.04)]">
+    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#E3E8E2] shadow-[0_2px_12px_rgba(36,92,56,0.05)]">
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14 md:h-[72px] gap-2 lg:gap-4">
+        <div className="flex items-center justify-between h-15 md:h-[70px] gap-2 lg:gap-4">
           {/* Brand Logo */}
           <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0 group">
             <img
@@ -84,7 +145,7 @@ export function Navbar() {
                   key={item.href}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  className={`px-3 py-2 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
+                  className={`px-3 py-2 rounded-full text-xs xl:text-sm font-medium transition-colors whitespace-nowrap ${
                     isActive
                       ? "bg-[#EAF4E7] text-[#245C38] font-semibold"
                       : "text-[#252A25]/80 hover:text-[#245C38] hover:bg-[#EAF4E7]/60"
@@ -96,60 +157,159 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Desktop Search Bar */}
-          <form
-            onSubmit={handleSearchSubmit}
-            className="hidden xl:flex items-center flex-1 max-w-xs relative"
-          >
-            <Search className="w-4 h-4 text-[#245C38]/70 absolute left-3.5 pointer-events-none" />
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Cari sayur, buah segar..."
-              aria-label="Cari produk pertanian"
-              className="w-full pl-9 pr-4 py-2 rounded-full bg-[#EAF4E7]/65 border border-transparent focus:border-[#245C38] focus:bg-white text-xs text-[#252A25] placeholder:text-[#252A25]/50 outline-none transition-all"
-            />
-          </form>
+          {/* Live Desktop Search Bar (md and up) */}
+          <div ref={searchBoxRef} className="hidden md:block relative flex-1 max-w-xs lg:max-w-sm">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="h-10 pl-3.5 pr-1 rounded-full bg-[#EAF4E7]/65 border border-[#E3E8E2] focus-within:border-[#245C38] focus-within:bg-white flex items-center gap-2 transition-all"
+            >
+              <Search className="w-4 h-4 text-[#245C38] shrink-0" />
+              <input
+                type="text"
+                value={searchQuery}
+                onFocus={() => setDropdownOpen(true)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setDropdownOpen(true);
+                }}
+                placeholder="Cari sayur, buah, organik..."
+                aria-label="Cari produk pangan"
+                className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-[#252A25] placeholder:text-[#252A25]/55 outline-none"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setSuggestions([]);
+                  }}
+                  aria-label="Hapus pencarian"
+                  className="p-1 text-gray-400 hover:text-[#252A25] cursor-pointer shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              )}
+              <button
+                type="submit"
+                className="px-3 py-1.5 rounded-full bg-[#245C38] text-white text-xs font-semibold hover:bg-[#1b472b] transition-colors cursor-pointer shrink-0"
+              >
+                Cari
+              </button>
+            </form>
 
-          {/* Right Actions (Adapts for Mobile App-Like Header & Desktop Supermarket Header) */}
+            {/* Instant Search Results Popover */}
+            {dropdownOpen && searchQuery.trim().length > 0 && (
+              <div className="absolute left-0 right-0 mt-2 bg-white rounded-2xl border border-[#E3E8E2] shadow-2xl overflow-hidden z-50">
+                {searching ? (
+                  <div className="p-4 text-xs text-gray-500 text-center">Mencari hasil panen...</div>
+                ) : suggestions.length === 0 ? (
+                  <div className="p-4 text-xs text-gray-500 text-center space-y-2">
+                    <p>Tidak ditemukan produk untuk &ldquo;{searchQuery}&rdquo;.</p>
+                    <Link
+                      href="/produk"
+                      onClick={() => setDropdownOpen(false)}
+                      className="inline-block text-[#245C38] font-semibold hover:underline"
+                    >
+                      Lihat semua produk di katalog &rarr;
+                    </Link>
+                  </div>
+                ) : (
+                  <div>
+                    <div className="divide-y divide-[#E3E8E2]/70 max-h-72 overflow-y-auto">
+                      {suggestions.map((prod) => {
+                        const img =
+                          prod.images?.find((i) => i.isPrimary)?.url ||
+                          prod.images?.[0]?.url ||
+                          "/images/fresh-harvest-crate.jpg";
+                        return (
+                          <div
+                            key={prod.id}
+                            className="p-2.5 hover:bg-[#FFFDF5] flex items-center justify-between gap-2.5"
+                          >
+                            <Link
+                              href={`/produk/${prod.id}`}
+                              onClick={() => setDropdownOpen(false)}
+                              className="flex items-center gap-2.5 min-w-0 flex-1"
+                            >
+                              <img
+                                src={img}
+                                alt={prod.name}
+                                className="w-10 h-10 rounded-xl object-cover bg-[#EAF4E7] shrink-0"
+                              />
+                              <div className="min-w-0">
+                                <p className="font-heading font-semibold text-xs text-[#252A25] truncate">
+                                  {prod.name}
+                                </p>
+                                <p className="text-[11px] text-gray-500 truncate">
+                                  {prod.farmer.city} &bull;{" "}
+                                  <strong className="text-[#245C38]">
+                                    {formatRupiah(prod.pricePerKg)}/{prod.unit}
+                                  </strong>
+                                </p>
+                              </div>
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => addToCart(prod.id, 1)}
+                              title="Tambah ke Keranjang"
+                              aria-label={`Tambah ${prod.name} ke keranjang`}
+                              className="w-8 h-8 rounded-full bg-[#EAF4E7] text-[#245C38] hover:bg-[#245C38] hover:text-white flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                            >
+                              <Plus className="w-4 h-4" />
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                    <Link
+                      href={`/produk?q=${encodeURIComponent(searchQuery.trim())}`}
+                      onClick={() => setDropdownOpen(false)}
+                      className="p-2.5 bg-[#EAF4E7]/70 text-[#245C38] text-xs font-bold flex items-center justify-center gap-1.5 hover:bg-[#EAF4E7] transition-colors"
+                    >
+                      <span>Lihat semua hasil &ldquo;{searchQuery.trim()}&rdquo;</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </Link>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {/* Right Actions */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Mobile Search Icon */}
+            {/* Mobile Search Toggle */}
             <button
               type="button"
               onClick={() => setMobileSearchOpen((v) => !v)}
               aria-label="Cari Produk"
-              className="xl:hidden p-2 rounded-full bg-[#EAF4E7]/70 text-[#245C38] hover:bg-[#EAF4E7] transition-colors cursor-pointer"
+              className="md:hidden p-2 rounded-full bg-[#EAF4E7]/80 text-[#245C38] hover:bg-[#EAF4E7] transition-colors cursor-pointer"
             >
-              <Search className="w-4 h-4 sm:w-5 sm:h-5" />
+              <Search className="w-4 h-4" />
             </button>
 
-            {/* Desktop Wishlist Icon */}
+            {/* Open Wishlist Link (Works WITHOUT Login!) */}
             <Link
-              href={user ? "/dashboard/konsumen?tab=favorit" : "/login"}
-              aria-label="Wishlist Produk"
+              href="/favorit"
+              aria-label="Wishlist Produk Favorit"
               title="Wishlist / Favorit"
-              className="hidden md:inline-flex p-2.5 rounded-full bg-[#EAF4E7]/70 text-[#245C38] hover:bg-[#EAF4E7] transition-colors"
+              className="relative p-2 md:p-2.5 rounded-full bg-[#EAF4E7]/80 text-[#245C38] hover:bg-[#245C38] hover:text-white transition-colors"
             >
-              <Heart className="w-4 h-4 sm:w-5 sm:h-5" />
+              <Heart className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+              {favoriteCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
+                  {favoriteCount}
+                </span>
+              )}
             </Link>
 
-            {/* Mobile Notification Icon */}
+            {/* Open Shopping Cart Link (Works WITHOUT Login!) */}
             <Link
-              href={user ? getDashboardPathForRole(user.role) : "/login"}
-              aria-label="Notifikasi"
-              className="md:hidden p-2 rounded-full bg-[#EAF4E7]/70 text-[#245C38] hover:bg-[#EAF4E7] transition-colors"
-            >
-              <Bell className="w-4 h-4" />
-            </Link>
-
-            {/* Cart Icon with Yellow Accent Badge */}
-            <Link
-              href={user ? "/dashboard/konsumen?tab=keranjang" : "/login"}
+              href="/keranjang"
               aria-label="Keranjang Belanja"
+              title="Keranjang Belanja"
               className="relative p-2 md:p-2.5 rounded-full bg-[#EAF4E7] text-[#245C38] hover:bg-[#245C38] hover:text-white transition-colors"
             >
-              <ShoppingCart className="w-4 h-4 sm:w-5 sm:h-5" />
+              <ShoppingCart className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
               {cartCount > 0 && (
                 <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-[#F4C542] text-[#252A25] text-[10px] font-bold flex items-center justify-center shadow-xs">
                   {cartCount}
@@ -157,14 +317,14 @@ export function Navbar() {
               )}
             </Link>
 
-            {/* Desktop Auth / Dashboard */}
+            {/* Auth / Dashboard */}
             {user ? (
               <div className="hidden md:flex items-center gap-1.5">
                 <Link
                   href={getDashboardPathForRole(user.role)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#245C38] text-white text-xs sm:text-sm font-semibold hover:bg-[#1b472b] transition-colors shadow-xs"
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-[#245C38] text-white text-xs font-semibold hover:bg-[#1b472b] transition-colors shadow-xs"
                 >
-                  <LayoutDashboard className="w-4 h-4" />
+                  <LayoutDashboard className="w-3.5 h-3.5" />
                   <span>Dashboard</span>
                 </Link>
                 <Link
@@ -184,16 +344,16 @@ export function Navbar() {
                 </button>
               </div>
             ) : (
-              <div className="hidden md:flex items-center gap-2">
+              <div className="hidden md:flex items-center gap-1.5">
                 <Link
                   href="/login"
-                  className="px-4 py-2 rounded-full border border-[#245C38] text-[#245C38] text-xs sm:text-sm font-semibold hover:bg-[#EAF4E7] transition-colors"
+                  className="px-3.5 py-2 rounded-full border border-[#245C38] text-[#245C38] text-xs font-semibold hover:bg-[#EAF4E7] transition-colors"
                 >
                   Masuk
                 </Link>
                 <Link
                   href="/register"
-                  className="px-4 py-2 rounded-full bg-[#245C38] text-white text-xs sm:text-sm font-semibold hover:bg-[#1b472b] transition-colors shadow-xs"
+                  className="px-3.5 py-2 rounded-full bg-[#245C38] text-white text-xs font-semibold hover:bg-[#1b472b] transition-colors shadow-xs"
                 >
                   Daftar
                 </Link>
@@ -213,31 +373,52 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Expandable Mobile/Tablet Search Bar */}
+        {/* Expandable Mobile Live Search Bar */}
         {mobileSearchOpen && (
-          <form onSubmit={handleSearchSubmit} className="xl:hidden pb-3 pt-1">
-            <div className="relative flex items-center gap-2">
-              <Search className="w-4 h-4 text-[#245C38] absolute left-3.5 pointer-events-none" />
+          <div className="md:hidden pb-3 pt-1 space-y-2">
+            <form
+              onSubmit={handleSearchSubmit}
+              className="h-11 pl-3.5 pr-1.5 rounded-full bg-[#EAF4E7]/75 border border-[#245C38]/30 focus-within:bg-white focus-within:border-[#245C38] flex items-center gap-2"
+            >
+              <Search className="w-4 h-4 text-[#245C38] shrink-0" />
               <input
-                type="search"
+                type="text"
                 autoFocus
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari sayuran, buah, dan kebutuhanmu..."
-                className="w-full pl-10 pr-20 py-2.5 rounded-full bg-[#EAF4E7]/70 border border-[#245C38]/30 focus:bg-white focus:border-[#245C38] text-sm text-[#252A25] outline-none"
+                className="flex-1 min-w-0 bg-transparent text-sm text-[#252A25] outline-none"
               />
               <button
                 type="submit"
-                className="absolute right-1.5 px-3.5 py-1.5 rounded-full bg-[#245C38] text-white text-xs font-semibold cursor-pointer"
+                className="px-4 py-1.5 rounded-full bg-[#245C38] text-white text-xs font-semibold cursor-pointer shrink-0"
               >
                 Cari
               </button>
-            </div>
-          </form>
+            </form>
+
+            {searchQuery.trim().length > 0 && suggestions.length > 0 && (
+              <div className="bg-white rounded-2xl border border-[#E3E8E2] shadow-lg divide-y divide-[#E3E8E2]/60 overflow-hidden">
+                {suggestions.map((prod) => (
+                  <Link
+                    key={prod.id}
+                    href={`/produk/${prod.id}`}
+                    onClick={() => setMobileSearchOpen(false)}
+                    className="p-2.5 flex items-center justify-between text-xs hover:bg-[#FFFDF5]"
+                  >
+                    <span className="font-semibold text-[#252A25] truncate">{prod.name}</span>
+                    <span className="font-bold text-[#245C38] shrink-0">
+                      {formatRupiah(prod.pricePerKg)}/{prod.unit}
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
+          </div>
         )}
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Navigation Drawer */}
       {mobileOpen && (
         <div className="lg:hidden border-t border-[#E3E8E2] bg-white px-4 py-4 space-y-3 shadow-xl">
           <nav aria-label="Navigasi Mobile" className="flex flex-col gap-1">

@@ -3,7 +3,7 @@
 import React, { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Sprout, ShoppingBag, Building2, Truck, ArrowRight } from "lucide-react";
+import { Sprout, ShoppingBag, Building2, Truck, ArrowRight, ArrowLeft } from "lucide-react";
 import { useApp } from "@/components/Providers";
 import { getDashboardPathForRole } from "@/lib/auth-client";
 
@@ -28,6 +28,11 @@ function RegisterForm() {
   const { refreshUser, showToast } = useApp();
 
   const initialRole = searchParams.get("role") || "KONSUMEN";
+  const redirectParam = searchParams.get("redirect");
+  const safeRedirect =
+    redirectParam && redirectParam.startsWith("/") && !redirectParam.startsWith("//")
+      ? redirectParam
+      : null;
 
   useEffect(() => {
     if (initialRole === "KURIR") {
@@ -79,8 +84,8 @@ function RegisterForm() {
         sessionStorage.setItem("rp_force_onboarding", "1");
       }
       await refreshUser();
-      showToast("Pendaftaran berhasil! Selamat bergabung di Ruang Pangan.", "success");
-      router.push(getDashboardPathForRole(data.user.role));
+      showToast("Pendaftaran berhasil! Selamat bergabung di Ruang Panganku.", "success");
+      router.push(safeRedirect || getDashboardPathForRole(data.user.role));
     } catch {
       setError("Terjadi kesalahan jaringan.");
       setLoading(false);
@@ -88,21 +93,31 @@ function RegisterForm() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] py-10 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
-      <div className="sm:mx-auto sm:w-full sm:max-w-2xl space-y-6">
+    <div className="min-h-screen bg-[#FFFDF5] py-10 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
+      <div className="sm:mx-auto sm:w-full sm:max-w-2xl space-y-5">
+        <div>
+          <Link
+            href="/"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#E3E8E2] text-xs font-semibold text-[#245C38] hover:bg-[#EAF4E7] transition-colors shadow-2xs"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span>Kembali ke Beranda</span>
+          </Link>
+        </div>
+
         <div className="text-center">
           <Link href="/" className="inline-flex items-center gap-2.5">
             <img
               src="/images/logo-mark.png"
-              alt="Logo Ruang Pangan"
-              className="w-10 h-10 rounded-xl object-contain bg-white border border-[#E0E0E0]/70 p-0.5"
+              alt="Logo Ruang Panganku"
+              className="w-10 h-10 rounded-xl object-contain bg-white border border-[#E3E8E2] p-0.5"
             />
-            <span className="font-heading font-bold text-xl text-[#263238]">
-              RUANG <span className="text-[#2E7D32]">PANGAN</span>
+            <span className="font-heading font-bold text-xl text-[#252A25]">
+              RUANG <span className="text-[#245C38]">PANGANKU</span>
             </span>
           </Link>
-          <h1 className="font-heading font-bold text-2xl sm:text-3xl text-[#263238] mt-4">
-            Daftar Akun Pembeli Ruang Pangan
+          <h1 className="font-heading font-bold text-2xl sm:text-3xl text-[#252A25] mt-4">
+            Daftar Akun Pembeli Ruang Panganku
           </h1>
           <p className="text-sm text-gray-500 mt-1">
             Belanja hasil panen segar untuk kebutuhan rumah tangga maupun usaha kuliner Anda.

@@ -257,21 +257,21 @@ function KonsumenDashboardContent() {
     >
       {activeTab === "katalog" && (
         <div className="space-y-6">
-          <div className="bg-white rounded-2xl border border-[#E0E0E0] p-4 flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <div className="bg-white rounded-2xl border border-[#E3E8E2] p-4 flex flex-col sm:flex-row gap-3">
+            <div className="flex-1 h-11 px-3.5 rounded-xl bg-[#FFFDF5] border border-[#E3E8E2] focus-within:border-[#245C38] focus-within:bg-white flex items-center gap-2.5">
+              <Search className="w-4 h-4 text-[#245C38] shrink-0" />
               <input
-                type="search"
+                type="text"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
-                placeholder="Cari sayuran, buah, beras..."
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E0E0E0] text-sm"
+                placeholder="Cari sayuran, buah, beras, organik..."
+                className="flex-1 min-w-0 bg-transparent text-sm outline-none"
               />
             </div>
             <select
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="px-4 py-2.5 rounded-xl border border-[#E0E0E0] text-sm bg-white"
+              className="h-11 px-4 rounded-xl border border-[#E3E8E2] text-sm bg-[#FFFDF5] focus:border-[#245C38] outline-none"
             >
               <option value="semua">Semua Kategori</option>
               <option value="sayuran">Sayuran</option>

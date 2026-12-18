@@ -56,15 +56,25 @@ const QUALITY_TAGS = [
 
 export function ProductCard({
   product,
-  isFavorited = false,
+  isFavorited,
   onToggleFavorite,
 }: {
   product: ProductCardData;
   isFavorited?: boolean;
   onToggleFavorite?: (productId: string) => void;
 }) {
-  const { user, addToCart, showToast } = useApp();
+  const { user, addToCart, isFavorite, toggleFavorite, showToast } = useApp();
   const [adding, setAdding] = useState(false);
+
+  const effectiveFavorited =
+    isFavorited !== undefined ? isFavorited : isFavorite(product.id);
+  const handleFavClick = () => {
+    if (onToggleFavorite) {
+      onToggleFavorite(product.id);
+    } else {
+      toggleFavorite(product.id);
+    }
+  };
 
   // Live rating state on card so submitting updates immediately
   const [liveRatingAvg, setLiveRatingAvg] = useState(product.ratingAvg);
@@ -192,20 +202,18 @@ export function ProductCard({
               </span>
             )}
           </div>
-          {onToggleFavorite && (
-            <button
-              type="button"
-              onClick={() => onToggleFavorite(product.id)}
-              aria-label={isFavorited ? "Hapus dari favorit" : "Simpan ke favorit"}
-              className={`absolute top-2 right-2 sm:top-3 sm:right-3 p-1.5 sm:p-2 rounded-full shadow-sm transition-colors cursor-pointer ${
-                isFavorited
-                  ? "bg-red-500 text-white"
-                  : "bg-white/90 text-[#252A25] hover:bg-white"
-              }`}
-            >
-              <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isFavorited ? "fill-current" : ""}`} />
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={handleFavClick}
+            aria-label={effectiveFavorited ? "Hapus dari favorit" : "Simpan ke favorit"}
+            className={`absolute top-2 right-2 sm:top-3 sm:right-3 p-1.5 sm:p-2 rounded-full shadow-sm transition-colors cursor-pointer ${
+              effectiveFavorited
+                ? "bg-red-500 text-white"
+                : "bg-white/90 text-[#252A25] hover:bg-white"
+            }`}
+          >
+            <Heart className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${effectiveFavorited ? "fill-current" : ""}`} />
+          </button>
         </div>
 
         {/* Content */}

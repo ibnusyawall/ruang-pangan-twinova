@@ -3,6 +3,17 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth";
 import { slugify } from "@/lib/format";
 
+const SEARCH_SYNONYMS: Record<string, string[]> = {
+  sayur: ["sayuran", "pakcoy", "selada", "wortel", "tomat", "cabai", "hidroponik"],
+  sayuran: ["sayur", "pakcoy", "selada", "wortel", "tomat", "cabai"],
+  buah: ["buah-buahan", "apel", "jeruk"],
+  sembako: ["beras", "pokok", "hasil pertanian lainnya"],
+  pokok: ["beras", "hasil pertanian lainnya"],
+  cabe: ["cabai"],
+  pedas: ["cabai"],
+  salad: ["selada", "tomat", "hidroponik"],
+};
+
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
@@ -12,17 +23,12 @@ export async function GET(req: Request) {
     const minPrice = Number(searchParams.get("minPrice") || 0);
     const maxPrice = Number(searchParams.get("maxPrice") || 0);
     const farmerId = searchParams.get("farmerId")?.trim() || "";
+    const sort = searchParams.get("sort")?.trim() || "terlaris";
     const includeUnavailable = searchParams.get("all") === "true";
 
     const where: Record<string, unknown> = {};
     if (!includeUnavailable) {
       where.isAvailable = true;
-    }
-    if (q) {
-      where.OR = [
-        { name: { contains: q } },
-        { description: { contains: q } },
-      ];
     }
     if (category && category !== "semua") {
       where.category = { slug: category };
@@ -40,7 +46,18 @@ export async function GET(req: Request) {
       };
     }
 
-    const products = await prisma.product.findMany({
+    const orderBy =
+      sort === "termurah"
+        ? [{ pricePerKg: "asc" as const }]
+        : sort === "termahal"
+        ? [{ pricePerKg: "desc" as const }]
+        : sort === "rating"
+        ? [{ ratingAvg: "desc" as const }]
+        : sort === "terbaru"
+        ? [{ createdAt: "desc" as const }]
+        : [{ soldKg: "desc" as const }, { createdAt: "desc" as const }];
+
+    let products = await prisma.product.findMany({
       where,
       include: {
         category: true,
@@ -58,10 +75,49 @@ export async function GET(req: Request) {
         },
         images: true,
       },
-      orderBy: [{ createdAt: "desc" }],
+      orderBy,
     });
 
-    return NextResponse.json({ products });
+    // Multi-field, case-insensitive, synonym-aware Indonesian search
+    if (q) {
+      const normalizedQuery = q.toLowerCase().trim();
+      const tokens = normalizedQuery.split(/\s+/).filter(Boolean);
+
+      products = products.filter((p) => {
+        const searchableBlob = [
+          p.name,
+          p.description,
+          p.category?.name || "",
+          p.category?.slug || "",
+          p.farmer?.farmName || "",
+          p.farmer?.city || "",
+          p.farmer?.province || "",
+          p.farmer?.location || "",
+          p.isOrganic ? "organik bebas pestisida" : "",
+          p.isHydroponic ? "hidroponik higienis" : "",
+        ]
+          .join(" ")
+          .toLowerCase();
+
+        return tokens.every((token) => {
+          if (searchableBlob.includes(token)) return true;
+          const expanded = SEARCH_SYNONYMS[token];
+          if (expanded && expanded.some((syn) => searchableBlob.includes(syn))) {
+            return true;
+          }
+          return false;
+        });
+      });
+
+      // Rank exact/title matches first
+      products.sort((a, b) => {
+        const aName = a.name.toLowerCase().includes(normalizedQuery) ? 1 : 0;
+        const bName = b.name.toLowerCase().includes(normalizedQuery) ? 1 : 0;
+        return bName - aName;
+      });
+    }
+
+    return NextResponse.json({ products, total: products.length });
   } catch (error) {
     console.error("GET /api/products error:", error);
     return NextResponse.json({ error: "Gagal memuat produk." }, { status: 500 });
